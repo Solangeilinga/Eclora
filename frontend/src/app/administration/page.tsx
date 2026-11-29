@@ -19,6 +19,7 @@ export default function AdministrationPage() {
   const [journeys, setJourneys] = useState<Journey[]>([]);
   const [lessons, setLessons] = useState<Lesson[]>([]);
   const [quizzes, setQuizzes] = useState<AdminQuiz[]>([]);
+  const [editingQuizLessonId, setEditingQuizLessonId] = useState<string | null>(null);
   const [quizForm, setQuizForm] = useState({ lessonId: "", title: "", questions: [{ prompt: "", options: [{ label: "", isCorrect: true, feedback: "" }, { label: "", isCorrect: false, feedback: "" }] }] as QuizDraftQuestion[] });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -225,7 +226,18 @@ export default function AdministrationPage() {
   }
 
   function loadQuiz(quiz: AdminQuiz) {
+    setEditingQuizLessonId(quiz.lessonId);
     setQuizForm({ lessonId: quiz.lessonId, title: quiz.title, questions: quiz.questions.map((question) => ({ prompt: question.prompt, options: question.options.map((option) => ({ label: option.label, isCorrect: option.isCorrect, feedback: option.feedback ?? "" })) })) });
+    setMessage("Modification du quiz : " + quiz.title);
+    setError("");
+    document.querySelector(".admin-quiz-panel")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function resetQuizForm() {
+    setEditingQuizLessonId(null);
+    setQuizForm({ lessonId: "", title: "", questions: [{ prompt: "", options: [{ label: "", isCorrect: true, feedback: "" }, { label: "", isCorrect: false, feedback: "" }] }] });
+    setMessage("Le formulaire est prêt pour un nouveau quiz.");
+    setError("");
   }
 
   function addQuizQuestion() {
@@ -250,6 +262,7 @@ export default function AdministrationPage() {
     setSaving(true); setError(""); setMessage("");
     try {
       await apiRequest("/admin/lessons/" + quizForm.lessonId + "/quiz", { method: "PUT", body: JSON.stringify({ title: quizForm.title, questions: quizForm.questions }) });
+      setEditingQuizLessonId(quizForm.lessonId);
       setMessage("Quiz enregistré."); await refresh();
     } catch (caught) { setError(caught instanceof Error ? caught.message : "Impossible d’enregistrer le quiz."); }
     finally { setSaving(false); }
@@ -258,7 +271,7 @@ export default function AdministrationPage() {
   async function deleteQuiz(quiz: AdminQuiz) {
     if (!window.confirm("Supprimer le quiz « " + quiz.title + " » ?")) return;
     setSaving(true); setError("");
-    try { await apiRequest("/admin/lessons/" + quiz.lessonId + "/quiz", { method: "DELETE" }); setQuizzes((items) => items.filter((item) => item.id !== quiz.id)); setMessage("Quiz supprimé."); }
+    try { await apiRequest("/admin/lessons/" + quiz.lessonId + "/quiz", { method: "DELETE" }); setQuizzes((items) => items.filter((item) => item.id !== quiz.id)); if (editingQuizLessonId === quiz.lessonId) resetQuizForm(); setMessage("Quiz supprimé."); }
     catch (caught) { setError(caught instanceof Error ? caught.message : "Suppression impossible."); }
     finally { setSaving(false); }
   }
@@ -371,17 +384,17 @@ export default function AdministrationPage() {
                 {quizzes.length === 0 && <p className="admin-empty">Aucun quiz créé pour le moment.</p>}
               </div>
               <form className="admin-quiz-form" onSubmit={(event) => void saveQuiz(event)}>
-                <label>Leçon<select required value={quizForm.lessonId} onChange={(event) => setQuizForm((value) => ({ ...value, lessonId: event.target.value }))}><option value="">Choisir une leçon générale</option>{lessons.filter((lesson) => lesson.sensitivity === "GENERAL").map((lesson) => <option key={lesson.id} value={lesson.id}>{lesson.title}</option>)}</select></label>
+                <label>Leçon<select required disabled={!!editingQuizLessonId} value={quizForm.lessonId} onChange={(event) => setQuizForm((value) => ({ ...value, lessonId: event.target.value }))}><option value="">Choisir une leçon générale</option>{lessons.filter((lesson) => lesson.sensitivity === "GENERAL" && (!quizzes.some((quiz) => quiz.lessonId === lesson.id) || editingQuizLessonId === lesson.id)).map((lesson) => <option key={lesson.id} value={lesson.id}>{lesson.title}</option>)}</select></label>
                 <label>Titre du quiz<input required maxLength={140} value={quizForm.title} onChange={(event) => setQuizForm((value) => ({ ...value, title: event.target.value }))} placeholder="Vérifier ce que j’ai retenu" /></label>
                 {quizForm.questions.map((question, questionIndex) => <fieldset className="admin-quiz-question" key={questionIndex}>
                   <legend>Question {questionIndex + 1}</legend>
                   <label>Énoncé<textarea required maxLength={500} rows={2} value={question.prompt} onChange={(event) => updateQuizQuestion(questionIndex, { prompt: event.target.value })} /></label>
-                  {question.options.map((option, optionIndex) => <div className="admin-quiz-option" key={optionIndex}><input required maxLength={240} value={option.label} onChange={(event) => updateQuizOption(questionIndex, optionIndex, { label: event.target.value })} placeholder={"Réponse " + (optionIndex + 1)} /><label><input type="radio" name={"correct-" + questionIndex} checked={option.isCorrect} onChange={() => setQuizForm((value) => ({ ...value, questions: value.questions.map((item, i) => i !== questionIndex ? item : { ...item, options: item.options.map((answer, j) => ({ ...answer, isCorrect: j === optionIndex })) }) }))} /> Bonne réponse</label></div>)}
+                  {question.options.map((option, optionIndex) => <div className="admin-quiz-option" key={optionIndex}><input required maxLength={240} value={option.label} onChange={(event) => updateQuizOption(questionIndex, optionIndex, { label: event.target.value })} placeholder={"Réponse " + (optionIndex + 1)} /><label><input type="radio" name={"correct-" + questionIndex} checked={option.isCorrect} onChange={() => setQuizForm((value) => ({ ...value, questions: value.questions.map((item, i) => i !== questionIndex ? item : { ...item, options: item.options.map((answer, j) => ({ ...answer, isCorrect: j === optionIndex })) }) }))} /> Bonne réponse</label><button type="button" className="admin-remove-option" onClick={() => removeQuizOption(questionIndex, optionIndex)} disabled={question.options.length <= 2} aria-label={"Retirer la réponse " + (optionIndex + 1)}>×</button></div>)}
                   <button type="button" className="admin-add-option" onClick={() => addQuizOption(questionIndex)} disabled={question.options.length >= 6}>Ajouter une réponse</button>
                   <label>Explication (facultatif)<textarea rows={2} maxLength={500} value={question.options.find((option) => option.isCorrect)?.feedback ?? ""} onChange={(event) => { const correctIndex = question.options.findIndex((option) => option.isCorrect); if (correctIndex >= 0) updateQuizOption(questionIndex, correctIndex, { feedback: event.target.value }); }} /></label>
                   {quizForm.questions.length > 1 && <button type="button" className="admin-remove-question" onClick={() => setQuizForm((value) => ({ ...value, questions: value.questions.filter((_, i) => i !== questionIndex) }))}>Retirer cette question</button>}
                 </fieldset>)}
-                <div className="admin-quiz-form-actions"><button type="button" className="admin-add-option" onClick={addQuizQuestion} disabled={quizForm.questions.length >= 20}>Ajouter une question</button><button className="admin-submit" disabled={saving || !quizForm.lessonId}>Enregistrer le quiz</button></div>
+                <div className="admin-quiz-form-actions"><button type="button" className="admin-add-option" onClick={addQuizQuestion} disabled={quizForm.questions.length >= 20}>Ajouter une question</button><button className="admin-submit" disabled={saving || !quizForm.lessonId}>{saving ? "Enregistrement..." : editingQuizLessonId ? "Mettre à jour le quiz" : "Créer le quiz"}</button>{editingQuizLessonId && <button type="button" className="admin-cancel-edit" onClick={resetQuizForm} disabled={saving}>Annuler la modification</button>}</div>
               </form>
             </section>
             <section className="admin-panel admin-list-panel">
