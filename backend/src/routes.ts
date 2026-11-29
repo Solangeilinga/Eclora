@@ -288,6 +288,13 @@ router.post("/progress/lessons/:lessonId/start", requireAuth, async (request, re
       return;
     }
 
+    await prisma.userProfile.upsert({
+      where: { id: request.authUser!.id },
+      create: { id: request.authUser!.id },
+      update: {},
+      select: { id: true },
+    });
+
     const progress = await prisma.lessonProgress.upsert({
       where: { userId_lessonId: { userId: request.authUser!.id, lessonId: lesson.id } },
       create: { userId: request.authUser!.id, lessonId: lesson.id },
