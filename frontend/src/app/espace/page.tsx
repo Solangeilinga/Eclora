@@ -1,0 +1,173 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import {
+  ArrowRight, Bell, BookOpen, CalendarDays, Check, ChevronRight,
+  CircleHelp, Compass, Flower2, Heart, Home, LockKeyhole, Menu,
+  MoreHorizontal, Play, Plus, Search, Settings, Sparkles, Sprout,
+  X, Bookmark, Clock3, Flame, PenLine, UserRound, Video,
+} from "lucide-react";
+import "./espace.css";
+
+type Section = "home" | "explore" | "journeys" | "journal" | "profile";
+
+const navItems: { id: Section; label: string; icon: typeof Home }[] = [
+  { id: "home", label: "Accueil", icon: Home },
+  { id: "explore", label: "Explorer", icon: Compass },
+  { id: "journeys", label: "Mes parcours", icon: BookOpen },
+  { id: "journal", label: "Mon journal", icon: PenLine },
+  { id: "profile", label: "Mon espace", icon: UserRound },
+];
+
+const journeys = [
+  { title: "Apprendre à poser mes limites", category: "MES RELATIONS", duration: "7 jours", lessons: "5 étapes", progress: 40, tone: "plum", icon: Heart },
+  { title: "Faire grandir ma confiance", category: "MA CONFIANCE", duration: "10 jours", lessons: "6 étapes", progress: 0, tone: "peach", icon: Sparkles },
+  { title: "Mieux comprendre mon cycle", category: "MON CORPS, MOI", duration: "5 jours", lessons: "4 étapes", progress: 0, tone: "sage", icon: Sprout },
+];
+
+const topics = [
+  { title: "Mon corps, moi", subtitle: "Comprendre et prendre soin de soi", tone: "topic-rose", icon: Flower2, count: "12 ressources" },
+  { title: "Ma confiance", subtitle: "Reconnaître sa valeur et s'affirmer", tone: "topic-peach", icon: Sparkles, count: "9 ressources" },
+  { title: "Mes relations", subtitle: "Respect, limites et communication", tone: "topic-sage", icon: Heart, count: "8 ressources" },
+  { title: "Mon intimité", subtitle: "Protéger sa vie privée et sa sécurité", tone: "topic-lilac", icon: LockKeyhole, count: "7 ressources" },
+];
+
+export default function EspacePage() {
+  const [active, setActive] = useState<Section>("home");
+  const [mobileMenu, setMobileMenu] = useState(false);
+  const [search, setSearch] = useState("");
+  const [note, setNote] = useState("");
+  const [saved, setSaved] = useState(false);
+  const [completed, setCompleted] = useState(false);
+  const [notice, setNotice] = useState("");
+
+  const filteredTopics = useMemo(
+    () => topics.filter((topic) => (topic.title + " " + topic.subtitle).toLowerCase().includes(search.toLowerCase())),
+    [search],
+  );
+
+  function selectSection(section: Section) {
+    setActive(section);
+    setMobileMenu(false);
+    setNotice("");
+  }
+
+  return (
+    <main className="member-shell">
+      <aside className={`member-sidebar ${mobileMenu ? "is-open" : ""}`}>
+        <div className="member-brand-row">
+          <a href="/" className="member-brand">éclora<span>.</span></a>
+          <button className="icon-button close-menu" onClick={() => setMobileMenu(false)} aria-label="Fermer le menu"><X size={19} /></button>
+        </div>
+        <div className="sidebar-label">TON ESPACE</div>
+        <nav className="member-nav" aria-label="Navigation de l'espace membre">
+          {navItems.map(({ id, label, icon: Icon }) => (
+            <button key={id} className={`member-nav-item ${active === id ? "active" : ""}`} onClick={() => selectSection(id)}>
+              <Icon size={18} strokeWidth={1.7} /><span>{label}</span>
+              {id === "journeys" && <span className="nav-count">1</span>}
+            </button>
+          ))}
+        </nav>
+        <div className="sidebar-bottom">
+          <div className="sidebar-flower"><Flower2 size={24} strokeWidth={1.3} /></div>
+          <p>Chaque petit pas<br /><em>compte.</em></p>
+          <span>Avance à ton rythme.</span>
+        </div>
+        <div className="sidebar-footer"><LockKeyhole size={13} /> Un espace personnel et privé</div>
+      </aside>
+
+      {mobileMenu && <button className="menu-backdrop" onClick={() => setMobileMenu(false)} aria-label="Fermer le menu" />}
+
+      <section className="member-main">
+        <header className="member-topbar">
+          <button className="icon-button mobile-menu-button" onClick={() => setMobileMenu(true)} aria-label="Ouvrir le menu"><Menu size={21} /></button>
+          <div className="breadcrumb">MON ESPACE <span>/</span> {navItems.find((item) => item.id === active)?.label.toUpperCase()}</div>
+          <div className="topbar-actions">
+            <span className="preview-chip">APERÇU</span>
+            <button className="icon-button notification-button" onClick={() => setNotice("Tu es à jour : aucune nouvelle notification.")} aria-label="Notifications"><Bell size={18} /><i /></button>
+            <button className="avatar-button" onClick={() => selectSection("profile")} aria-label="Ouvrir mon profil">S</button>
+          </div>
+        </header>
+
+        {notice && <div className="member-notice"><span>{notice}</span><button onClick={() => setNotice("")} aria-label="Fermer"><X size={15} /></button></div>}
+
+        {active === "home" && (
+          <div className="member-content">
+            <div className="welcome-row">
+              <div><p className="member-eyebrow">DIMANCHE · UN NOUVEAU DÉPART</p><h1>Bonjour, <em>toi.</em></h1><p className="welcome-subtitle">Prends un instant. Tu peux avancer à ton propre rythme.</p></div>
+              <div className="welcome-stamp"><Flower2 size={27} /><span>Fleurir<br />à sa façon</span></div>
+            </div>
+
+            <div className="daily-card">
+              <div className="daily-copy">
+                <span className="daily-tag"><Sparkles size={13} /> TON PETIT MOMENT</span>
+                <h2>Et si tu prenais<br />un moment pour <em>toi ?</em></h2>
+                <p>Une petite pause pour reconnaître ce dont tu as besoin aujourd'hui.</p>
+                <button className="member-primary-button" onClick={() => selectSection("journal")}>Commencer mon moment <ArrowRight size={16} /></button>
+              </div>
+              <div className="daily-art">
+                <div className="daily-art-circle" /><div className="daily-art-plant"><span /><i /><b /></div>
+                <div className="daily-art-note">respire<br /><em>et écoute-toi</em></div>
+                <span className="daily-art-star star-a">✳</span><span className="daily-art-star star-b">✳</span>
+              </div>
+            </div>
+
+            <div className="member-section-title"><div><p className="member-eyebrow">REPRENDRE EN DOUCEUR</p><h2>Ton parcours en cours</h2></div><button className="subtle-link" onClick={() => selectSection("journeys")}>Voir tout <ArrowRight size={15} /></button></div>
+            <article className="continue-card">
+              <div className="continue-icon"><Heart size={22} /></div>
+              <div className="continue-info"><span className="mini-category">MES RELATIONS</span><h3>Apprendre à poser mes limites</h3><p>Étape 2 · Identifier ce qui est important pour moi</p><div className="progress-track"><span style={{ width: "40%" }} /></div><small>2 étapes sur 5 · 40 %</small></div>
+              <button className="round-arrow" onClick={() => selectSection("journeys")} aria-label="Continuer le parcours"><ArrowRight size={19} /></button>
+            </article>
+
+            <div className="member-section-title explore-heading"><div><p className="member-eyebrow">À EXPLORER</p><h2>Les univers qui t'accompagnent</h2></div><button className="subtle-link" onClick={() => selectSection("explore")}>Explorer <ArrowRight size={15} /></button></div>
+            <div className="member-topic-grid">
+              {topics.map(({ title, subtitle, tone, icon: Icon, count }) => <button className={`member-topic-card ${tone}`} key={title} onClick={() => selectSection("explore")}><span className="topic-icon"><Icon size={20} /></span><span className="topic-title">{title}</span><span className="topic-subtitle">{subtitle}</span><span className="topic-count">{count} <ArrowRight size={13} /></span></button>)}
+            </div>
+
+            <div className="member-bottom-grid">
+              <article className="mini-prompt"><div className="prompt-icon"><PenLine size={18} /></div><div><span className="mini-category">UNE QUESTION POUR TOI</span><h3>De quoi es-tu fière cette semaine ?</h3><p>Quelques mots suffisent. Tu peux les garder pour toi.</p><button onClick={() => selectSection("journal")}>Écrire dans mon journal <ArrowRight size={14} /></button></div></article>
+              <article className="privacy-card"><LockKeyhole size={20} /><h3>Ton espace, tes règles.</h3><p>Ton journal est personnel. Tu gardes le contrôle sur ce que tu souhaites y écrire.</p><button onClick={() => selectSection("profile")}>Voir mes paramètres <ArrowRight size={14} /></button></article>
+            </div>
+          </div>
+        )}
+
+        {active === "explore" && (
+          <div className="member-content inner-page">
+            <p className="member-eyebrow">DÉCOUVRIR À TON RYTHME</p><h1>Qu'as-tu envie<br />de <em>comprendre ?</em></h1><p className="welcome-subtitle">Des ressources pour apprendre, réfléchir et trouver tes propres repères.</p>
+            <label className="explore-search"><Search size={18} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Rechercher un sujet..." /></label>
+            <div className="member-topic-grid explore-topic-grid">{filteredTopics.map(({ title, subtitle, tone, icon: Icon, count }) => <button className={`member-topic-card ${tone}`} key={title} onClick={() => setNotice("Cette bibliothèque sera alimentée avec les premiers contenus Éclora.")}><span className="topic-icon"><Icon size={20} /></span><span className="topic-title">{title}</span><span className="topic-subtitle">{subtitle}</span><span className="topic-count">{count} <ArrowRight size={13} /></span></button>)}</div>
+            {filteredTopics.length === 0 && <p className="empty-state">Aucun univers ne correspond à ta recherche. Essaie un autre mot.</p>}
+            <div className="coming-content"><div className="coming-icon"><BookOpen size={23} /></div><div><span className="mini-category">BIENTÔT DANS ÉCLORA</span><h2>Des contenus qui font du bien, et surtout qui servent.</h2><p>Guides pratiques, mini-cours, vidéos et exercices conçus pour t'aider à avancer dans la vraie vie.</p></div><span className="coming-spark">✳</span></div>
+          </div>
+        )}
+
+        {active === "journeys" && (
+          <div className="member-content inner-page">
+            <p className="member-eyebrow">APPRENDRE, UN PAS À LA FOIS</p><h1>Mes <em>parcours.</em></h1><p className="welcome-subtitle">Des chemins guidés pour explorer un sujet et mettre tes découvertes en pratique.</p>
+            <div className="journey-list">{journeys.map(({ title, category, duration, lessons, progress, tone, icon: Icon }) => <article className={`journey-item ${tone}`} key={title}><div className="journey-item-icon"><Icon size={23} /></div><div className="journey-item-content"><span className="mini-category">{category}</span><h2>{title}</h2><div className="journey-meta"><span><Clock3 size={13} /> {duration}</span><span><BookOpen size={13} /> {lessons}</span></div><div className="progress-track"><span style={{ width: progress + "%" }} /></div><small>{progress ? progress + "% terminé" : "À commencer"}</small></div><button className="round-arrow" onClick={() => setNotice("Le contenu de ce parcours sera ajouté lors de la création de la bibliothèque.")} aria-label={`Ouvrir ${title}`}><ArrowRight size={19} /></button></article>)}</div>
+            <div className="gentle-note"><Sparkles size={18} /><p>Tu n'as pas besoin de tout faire aujourd'hui. Choisis simplement ce qui te parle.</p></div>
+          </div>
+        )}
+
+        {active === "journal" && (
+          <div className="member-content inner-page journal-page">
+            <p className="member-eyebrow">UN ESPACE RIEN QU'À TOI</p><h1>Mon <em>journal.</em></h1><p className="welcome-subtitle">Dépose tes pensées ici, sans jugement et sans obligation de tout expliquer.</p>
+            <div className="journal-prompt-card"><span className="daily-tag"><PenLine size={13} /> PETIT TEMPS DE RÉFLEXION</span><h2>Comment est-ce que je me sens, <em>vraiment ?</em></h2><p>Tu peux commencer par un mot, une phrase ou simplement ce qui te vient.</p><textarea value={note} onChange={(event) => { setNote(event.target.value); setSaved(false); }} placeholder="Aujourd'hui, j'ai envie de déposer..." rows={7} /><div className="journal-actions"><span><LockKeyhole size={13} /> Démonstration locale : rien n'est envoyé ni conservé.</span><button className="member-primary-button" disabled={!note.trim()} onClick={() => { setSaved(true); setNotice("Ta note est uniquement conservée dans cette démonstration le temps de la session."); }}>Garder ma note <Bookmark size={15} /></button></div>{saved && <p className="saved-message"><Check size={15} /> Note prise en compte pour cette démonstration.</p>}</div>
+            <div className="journal-reminder"><Flower2 size={23} /><p><strong>Un rappel :</strong> tu n'as pas besoin d'aller bien tout le temps. Ce que tu ressens mérite d'être accueilli.</p></div>
+          </div>
+        )}
+
+        {active === "profile" && (
+          <div className="member-content inner-page">
+            <p className="member-eyebrow">TON ESPACE PERSONNEL</p><h1>Mon <em>espace.</em></h1><p className="welcome-subtitle">Quelques repères pour garder ton expérience comme tu l'aimes.</p>
+            <div className="profile-card"><div className="profile-avatar">S</div><div><h2>Bonjour, toi</h2><p>Membre Éclora · Profil de démonstration</p></div><span className="preview-chip">APERÇU</span></div>
+            <div className="settings-list"><button onClick={() => setNotice("La gestion du compte sera disponible après l'intégration de l'authentification.")}><UserRound size={18} /><span><strong>Informations du compte</strong><small>Nom, préférences et informations</small></span><ChevronRight size={17} /></button><button onClick={() => setNotice("Les préférences de notification seront configurables dans une prochaine étape.")}><Bell size={18} /><span><strong>Notifications</strong><small>Choisir les rappels que tu souhaites recevoir</small></span><ChevronRight size={17} /></button><button onClick={() => setNotice("Les paramètres de confidentialité détaillés seront ajoutés avant le lancement.")}><LockKeyhole size={18} /><span><strong>Confidentialité</strong><small>Comprendre et contrôler tes données</small></span><ChevronRight size={17} /></button><button onClick={() => setNotice("Le centre d'aide sera ajouté avant le lancement.")}><CircleHelp size={18} /><span><strong>Aide et informations</strong><small>Questions fréquentes et contact</small></span><ChevronRight size={17} /></button></div>
+            <div className="profile-footnote">Cette interface est une maquette interactive. Aucun compte réel n'est créé et aucune donnée personnelle n'est transmise.</div>
+          </div>
+        )}
+
+        <footer className="member-footer"><span>éclora<span className="footer-dot">.</span></span><span>Apprendre · Se connaître · Grandir</span><span>Un espace pensé avec soin.</span></footer>
+      </section>
+    </main>
+  );
+}
