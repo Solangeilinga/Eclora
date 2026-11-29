@@ -87,6 +87,7 @@ model Lesson {
   contentMarkdown   String?
   contentType       ContentType       @default(ARTICLE)
   sensitivity       SensitivityLevel  @default(GENERAL)
+  requiresExpertReview Boolean        @default(false)
   recommendedMinAge Int?
   recommendedMaxAge Int?
   estimatedMinutes  Int?
