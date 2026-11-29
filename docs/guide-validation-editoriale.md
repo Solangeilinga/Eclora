@@ -6,7 +6,7 @@ Dernière mise à jour : 29 novembre 2026.
 
 Un contenu ne doit pas être publié uniquement parce qu'il a été rédigé ou qu'une case a été cochée. La personne qui relit doit avoir une compétence pertinente pour le sujet. Le CMS demande désormais, pour les contenus PERSONAL et SENSITIVE, le nom et la qualification déclarée de la personne ayant effectué la revue, une date et une confirmation explicite. Ces champs constituent une trace éditoriale interne ; ils ne vérifient pas automatiquement un diplôme, un ordre professionnel ou l'identité du relecteur.
 
-Les contenus GENERAL restent soumis à une relecture éditoriale de base. Tout contenu contenant des conseils de santé, de sexualité, de sécurité, de violence ou de détresse doit être orienté vers une revue spécialisée, même si son niveau technique est encore GENERAL.
+Les contenus GENERAL restent soumis à une relecture éditoriale de base. Tout contenu contenant des conseils de santé, de sexualité, de sécurité, de violence ou de détresse doit être marqué dans le CMS comme nécessitant une revue experte, même si son niveau de sensibilité technique est GENERAL. Le backend bloque la publication tant que les coordonnées déclarées du relecteur ne sont pas renseignées.
 
 ## Référentiel des compétences à mobiliser
 
