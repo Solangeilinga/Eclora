@@ -64,6 +64,40 @@ export default function AdministrationPage() {
     }
   }
 
+  async function toggleUniverse(universe: Universe) {
+    setSaving(true);
+    setError("");
+    try {
+      await apiRequest("/admin/universes/" + universe.id, {
+        method: "PATCH",
+        body: JSON.stringify({ isPublished: !universe.isPublished }),
+      });
+      setMessage(universe.isPublished ? "Univers masqué du catalogue." : "Univers publié dans le catalogue.");
+      await refresh();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Mise à jour impossible.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function toggleJourney(journey: Journey) {
+    setSaving(true);
+    setError("");
+    try {
+      await apiRequest("/admin/journeys/" + journey.id, {
+        method: "PATCH",
+        body: JSON.stringify({ status: journey.status === "PUBLISHED" ? "DRAFT" : "PUBLISHED" }),
+      });
+      setMessage(journey.status === "PUBLISHED" ? "Parcours repassé en brouillon." : "Parcours publié.");
+      await refresh();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Mise à jour impossible.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
   async function publishLesson(lesson: Lesson) {
     const needsReview = lesson.sensitivity !== "GENERAL";
     if (needsReview && !reviewChecks[lesson.id]) return;
@@ -202,6 +236,23 @@ export default function AdministrationPage() {
                   <label>Contenu (Markdown)<textarea rows={8} value={lessonForm.contentMarkdown} onChange={(e) => setLessonForm({ ...lessonForm, contentMarkdown: e.target.value })} placeholder="Rédige ici le contenu de la leçon..." /></label>
                   <button className="admin-submit" disabled={saving || !universes.length}><Plus size={15} /> Créer le brouillon</button>
                 </form>
+              </section>
+            </div>
+
+            <div className="admin-grid admin-overview-grid">
+              <section className="admin-panel">
+                <div className="admin-panel-title"><Layers3 size={18} /><div><h2>Univers</h2><p>Contrôle leur visibilité dans le catalogue.</p></div></div>
+                <div className="admin-simple-list">
+                  {universes.map((universe) => <div className="admin-simple-row" key={universe.id}><div><strong>{universe.title}</strong><small>{universe.slug}</small></div><button onClick={() => void toggleUniverse(universe)} disabled={saving}>{universe.isPublished ? "Masquer" : "Publier"}</button></div>)}
+                  {universes.length === 0 && <p className="admin-empty">Aucun univers créé.</p>}
+                </div>
+              </section>
+              <section className="admin-panel">
+                <div className="admin-panel-title"><BookOpen size={18} /><div><h2>Parcours</h2><p>Publie les parcours prêts à être proposés.</p></div></div>
+                <div className="admin-simple-list">
+                  {journeys.map((journey) => <div className="admin-simple-row" key={journey.id}><div><strong>{journey.title}</strong><small>{journey.universe.title} · {journey.status}</small></div><button onClick={() => void toggleJourney(journey)} disabled={saving}>{journey.status === "PUBLISHED" ? "Brouillon" : "Publier"}</button></div>)}
+                  {journeys.length === 0 && <p className="admin-empty">Aucun parcours créé.</p>}
+                </div>
               </section>
             </div>
 
