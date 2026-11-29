@@ -1,6 +1,7 @@
 import cors from "cors";
 import express from "express";
 import helmet from "helmet";
+import { apiRouter } from "./routes.js";
 
 const app = express();
 
@@ -22,8 +23,15 @@ app.get("/api/health", (_request, response) => {
   });
 });
 
+app.use("/api/v1", apiRouter);
+
 app.use((_request, response) => {
   response.status(404).json({ error: "Route introuvable." });
+});
+
+app.use((error: unknown, _request: express.Request, response: express.Response, _next: express.NextFunction) => {
+  console.error("API error:", error);
+  response.status(500).json({ error: "Une erreur est survenue." });
 });
 
 export { app };
