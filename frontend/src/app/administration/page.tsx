@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
-import { ArrowLeft, BookOpen, Check, FilePlus2, ImagePlus, Layers3, LoaderCircle, LogOut, Plus, RefreshCw, UploadCloud } from "lucide-react";
+import { ArrowLeft, BookOpen, Check, FilePlus2, ImagePlus, Layers3, LoaderCircle, LogOut, Plus, RefreshCw, UploadCloud, Pencil, X } from "lucide-react";
 import Link from "next/link";
 import { createBrowserClient } from "@supabase/ssr";
 import { apiRequest } from "@/lib/api";
@@ -9,7 +9,7 @@ import "./administration.css";
 
 type Universe = { id: string; slug: string; title: string; description: string; isPublished?: boolean };
 type Journey = { id: string; slug: string; title: string; summary: string; status: string; universe: { id: string; title: string }; lessons: { lessonId: string; position: number }[] };
-type Lesson = { id: string; slug: string; title: string; summary: string; status: string; sensitivity: string; contentType: string; universe: { id: string; title: string } };
+type Lesson = { id: string; slug: string; title: string; summary: string; status: string; sensitivity: string; contentType: string; contentMarkdown?: string | null; universe: { id: string; title: string } };
 type AdminQuiz = { id: string; title: string; lessonId: string; lesson: { title: string; slug: string; universe: { title: string } }; questions: { id: string; prompt: string; options: { id: string; label: string; isCorrect: boolean; feedback: string | null }[] }[] };
 type QuizDraftQuestion = { prompt: string; options: { label: string; isCorrect: boolean; feedback: string }[] };
 type UploadSignature = { cloudName: string; apiKey: string; timestamp: number; folder: string; resourceType: string; signature: string };
@@ -29,6 +29,7 @@ export default function AdministrationPage() {
   const [universeForm, setUniverseForm] = useState({ title: "", slug: "", description: "" });
   const [journeyForm, setJourneyForm] = useState({ title: "", slug: "", summary: "", universeId: "", estimatedDays: "7" });
   const [lessonForm, setLessonForm] = useState({ title: "", slug: "", summary: "", universeId: "", contentType: "ARTICLE", sensitivity: "GENERAL", contentMarkdown: "" });
+  const [editingLessonId, setEditingLessonId] = useState<string | null>(null);
 
   async function refresh() {
     setError("");
@@ -123,6 +124,35 @@ export default function AdministrationPage() {
     } finally {
       setSaving(false);
     }
+  }
+
+  function editLesson(lesson: Lesson) {
+    setEditingLessonId(lesson.id);
+    setLessonForm({
+      title: lesson.title,
+      slug: lesson.slug,
+      summary: lesson.summary,
+      universeId: lesson.universe.id,
+      contentType: lesson.contentType,
+      sensitivity: lesson.sensitivity,
+      contentMarkdown: lesson.contentMarkdown ?? "",
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function saveLesson(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSaving(true); setError(""); setMessage("");
+    try {
+      const path = editingLessonId ? "/admin/lessons/" + editingLessonId : "/admin/lessons";
+      await apiRequest(path, { method: editingLessonId ? "PATCH" : "POST", body: JSON.stringify(lessonForm) });
+      setMessage(editingLessonId ? "Leçon mise à jour." : "Leçon créée en brouillon.");
+      setEditingLessonId(null);
+      setLessonForm((value) => ({ ...value, title: "", slug: "", summary: "", contentMarkdown: "" }));
+      await refresh();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Impossible d'enregistrer la leçon.");
+    } finally { setSaving(false); }
   }
 
   async function publishLesson(lesson: Lesson) {
@@ -289,8 +319,8 @@ export default function AdministrationPage() {
               </section>
 
               <section className="admin-panel admin-panel-wide">
-                <div className="admin-panel-title"><FilePlus2 size={18} /><div><h2>Créer une leçon</h2><p>Un article, un exercice, une vidéo ou un audio. Les nouvelles leçons sont enregistrées en brouillon.</p></div></div>
-                <form onSubmit={(event) => void submitForm(event, "/admin/lessons", { ...lessonForm, universeId: lessonForm.universeId }, () => setLessonForm((value) => ({ ...value, title: "", slug: "", summary: "", contentMarkdown: "" })))}>
+                <div className="admin-panel-title"><FilePlus2 size={18} /><div><h2>{editingLessonId ? "Modifier une leçon" : "Créer une leçon"}</h2><p>Un article, un exercice, une vidéo ou un audio. Les nouvelles leçons sont enregistrées en brouillon.</p></div></div>
+                <form onSubmit={(event) => void saveLesson(event)}>
                   <div className="admin-form-columns">
                     <label>Univers<select required value={lessonForm.universeId} onChange={(e) => setLessonForm({ ...lessonForm, universeId: e.target.value })}><option value="">Choisir un univers</option>{universes.map((u) => <option key={u.id} value={u.id}>{u.title}</option>)}</select></label>
                     <label>Type<select value={lessonForm.contentType} onChange={(e) => setLessonForm({ ...lessonForm, contentType: e.target.value })}><option value="ARTICLE">Article</option><option value="VIDEO">Vidéo</option><option value="AUDIO">Audio</option><option value="EXERCISE">Exercice</option></select></label>
@@ -300,7 +330,7 @@ export default function AdministrationPage() {
                     <label className="admin-full">Résumé<textarea required maxLength={600} rows={2} value={lessonForm.summary} onChange={(e) => setLessonForm({ ...lessonForm, summary: e.target.value })} /></label>
                   </div>
                   <label>Contenu (Markdown)<textarea rows={8} value={lessonForm.contentMarkdown} onChange={(e) => setLessonForm({ ...lessonForm, contentMarkdown: e.target.value })} placeholder="Rédige ici le contenu de la leçon..." /></label>
-                  <button className="admin-submit" disabled={saving || !universes.length}><Plus size={15} /> Créer le brouillon</button>
+                  <button className="admin-submit" disabled={saving || !universes.length}><Pencil size={15} /> {editingLessonId ? "Enregistrer les modifications" : "Créer le brouillon"}</button>
                 </form>
               </section>
             </div>
@@ -358,7 +388,7 @@ export default function AdministrationPage() {
               <div className="admin-lesson-list">
                 {lessons.map((lesson) => <article className="admin-lesson" key={lesson.id}>
                   <div className="admin-lesson-info"><span>{lesson.universe.title} · {lesson.contentType} · {lesson.sensitivity}</span><h3>{lesson.title}</h3><p>{lesson.summary}</p><small>Statut : {lesson.status}</small></div>
-                  <div className="admin-lesson-actions">
+                  <div className="admin-lesson-actions"><button type="button" className="admin-edit-lesson" onClick={() => editLesson(lesson)} disabled={saving}><Pencil size={14} /> Modifier</button>
                     <label className="admin-upload"><UploadCloud size={15} /> Image<input type="file" accept="image/*" disabled={saving} onChange={(e) => void uploadMedia(e.target.files?.[0], lesson, "image")} /></label>
                     <label className="admin-upload"><UploadCloud size={15} /> Vidéo<input type="file" accept="video/*" disabled={saving} onChange={(e) => void uploadMedia(e.target.files?.[0], lesson, "video")} /></label>
                     <label className="admin-upload"><UploadCloud size={15} /> Audio<input type="file" accept="audio/*" disabled={saving} onChange={(e) => void uploadMedia(e.target.files?.[0], lesson, "audio")} /></label>
