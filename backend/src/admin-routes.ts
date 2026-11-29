@@ -266,7 +266,7 @@ router.post("/lessons", async (request, response, next) => {
 router.patch("/lessons/:id", async (request, response, next) => {
   try {
     const body = request.body ?? {};
-    const current = await prisma.lesson.findUnique({ where: { id: routeParam(request.params.id) }, select: { sensitivity: true, reviewedAt: true, reviewedByName: true, reviewedByQualification: true, reviewNotes: true, status: true, recommendedMinAge: true, recommendedMaxAge: true, _count: { select: { assets: true } } } });
+    const current = await prisma.lesson.findUnique({ where: { id: routeParam(request.params.id) }, select: { title: true, summary: true, contentMarkdown: true, sensitivity: true, reviewedAt: true, reviewedByName: true, reviewedByQualification: true, reviewNotes: true, status: true, recommendedMinAge: true, recommendedMaxAge: true, _count: { select: { assets: true } } } });
     if (!current) { response.status(404).json({ error: "Leçon introuvable." }); return; }
 
     const data: Prisma.LessonUpdateInput = {};
@@ -308,13 +308,32 @@ router.patch("/lessons/:id", async (request, response, next) => {
     if (body.recommendedMaxAge !== undefined) data.recommendedMaxAge = nextMaxAge;
     const nextStatus = body.status ?? current.status;
     const nextSensitivity = body.sensitivity ?? current.sensitivity;
-    const nextReviewedAt = body.reviewedAt === null
+    const reviewMaterialChanged =
+      (body.title !== undefined && body.title !== current.title) ||
+      (body.summary !== undefined && body.summary !== current.summary) ||
+      (body.contentMarkdown !== undefined && body.contentMarkdown !== current.contentMarkdown) ||
+      (body.sensitivity !== undefined && body.sensitivity !== current.sensitivity) ||
+      (body.recommendedMinAge !== undefined && body.recommendedMinAge !== current.recommendedMinAge) ||
+      (body.recommendedMaxAge !== undefined && body.recommendedMaxAge !== current.recommendedMaxAge);
+    const reviewSubmitted = Boolean(body.reviewedAt) &&
+      typeof body.reviewedByName === "string" && body.reviewedByName.trim() &&
+      typeof body.reviewedByQualification === "string" && body.reviewedByQualification.trim();
+    const invalidatePreviousReview = nextSensitivity !== SensitivityLevel.GENERAL && reviewMaterialChanged && !reviewSubmitted;
+    const nextReviewedAt = invalidatePreviousReview
       ? null
-      : body.reviewedAt
-        ? new Date(body.reviewedAt)
-        : current.reviewedAt;
-    const nextReviewerName = body.reviewedByName === undefined ? current.reviewedByName : body.reviewedByName;
-    const nextReviewerQualification = body.reviewedByQualification === undefined ? current.reviewedByQualification : body.reviewedByQualification;
+      : body.reviewedAt === null
+        ? null
+        : body.reviewedAt
+          ? new Date(body.reviewedAt)
+          : current.reviewedAt;
+    const nextReviewerName = invalidatePreviousReview ? null : body.reviewedByName === undefined ? current.reviewedByName : body.reviewedByName;
+    const nextReviewerQualification = invalidatePreviousReview ? null : body.reviewedByQualification === undefined ? current.reviewedByQualification : body.reviewedByQualification;
+    if (invalidatePreviousReview) {
+      data.reviewedAt = null;
+      data.reviewedByName = null;
+      data.reviewedByQualification = null;
+      data.reviewNotes = null;
+    }
 
     if (body.status !== undefined) {
       if (!statuses.includes(body.status)) { response.status(400).json({ error: "Statut invalide." }); return; }
