@@ -1,0 +1,183 @@
+import { Router } from "express";
+import { requireAuth } from "./auth.js";
+import { prisma } from "./prisma.js";
+
+const router = Router();
+
+// Public catalogue: only content explicitly published by the editorial team.
+router.get("/universes", async (_request, response, next) => {
+  try {
+    const universes = await prisma.universe.findMany({
+      where: { isPublished: true },
+      orderBy: { position: "asc" },
+      select: {
+        id: true,
+        slug: true,
+        title: true,
+        description: true,
+        journeys: {
+          where: { status: "PUBLISHED" },
+          orderBy: { position: "asc" },
+          select: {
+            id: true,
+            slug: true,
+            title: true,
+            summary: true,
+            estimatedDays: true,
+            _count: { select: { lessons: true } },
+          },
+        },
+      },
+    });
+    response.json({ data: universes });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.get("/journeys/:slug", async (request, response, next) => {
+  try {
+    const journey = await prisma.journey.findFirst({
+      where: { slug: request.params.slug, status: "PUBLISHED", universe: { isPublished: true } },
+      select: {
+        id: true,
+        slug: true,
+        title: true,
+        summary: true,
+        objective: true,
+        estimatedDays: true,
+        universe: { select: { slug: true, title: true } },
+        lessons: {
+          orderBy: { position: "asc" },
+          select: {
+            position: true,
+            lesson: {
+              select: {
+                id: true,
+                slug: true,
+                title: true,
+                summary: true,
+                contentType: true,
+                estimatedMinutes: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!journey) {
+      response.status(404).json({ error: "Parcours introuvable." });
+      return;
+    }
+    response.json({ data: journey });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.get("/lessons/:slug", async (request, response, next) => {
+  try {
+    const lesson = await prisma.lesson.findFirst({
+      where: {
+        slug: request.params.slug,
+        status: "PUBLISHED",
+        universe: { isPublished: true },
+      },
+      select: {
+        id: true,
+        slug: true,
+        title: true,
+        summary: true,
+        contentMarkdown: true,
+        contentType: true,
+        sensitivity: true,
+        estimatedMinutes: true,
+        assets: {
+          orderBy: { position: "asc" },
+          select: {
+            id: true,
+            mediaType: true,
+            publicId: true,
+            format: true,
+            durationSec: true,
+            altText: true,
+            caption: true,
+            transcript: true,
+          },
+        },
+      },
+    });
+
+    if (!lesson) {
+      response.status(404).json({ error: "Contenu introuvable." });
+      return;
+    }
+    response.json({ data: lesson });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// Profile and progress endpoints require a valid Supabase access token.
+router.get("/me", requireAuth, async (request, response, next) => {
+  try {
+    const profile = await prisma.userProfile.upsert({
+      where: { id: request.authUser!.id },
+      create: { id: request.authUser!.id },
+      update: {},
+      select: { id: true, displayName: true, createdAt: true },
+    });
+    response.json({ data: profile });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.post("/progress/lessons/:lessonId/start", requireAuth, async (request, response, next) => {
+  try {
+    const lesson = await prisma.lesson.findFirst({
+      where: { id: request.params.lessonId, status: "PUBLISHED", universe: { isPublished: true } },
+      select: { id: true },
+    });
+    if (!lesson) {
+      response.status(404).json({ error: "Leçon introuvable." });
+      return;
+    }
+
+    const progress = await prisma.lessonProgress.upsert({
+      where: { userId_lessonId: { userId: request.authUser!.id, lessonId: lesson.id } },
+      create: { userId: request.authUser!.id, lessonId: lesson.id },
+      update: {},
+      select: { lessonId: true, startedAt: true, completedAt: true },
+    });
+    response.status(200).json({ data: progress });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.post("/progress/lessons/:lessonId/complete", requireAuth, async (request, response, next) => {
+  try {
+    const lesson = await prisma.lesson.findFirst({
+      where: { id: request.params.lessonId, status: "PUBLISHED", universe: { isPublished: true } },
+      select: { id: true },
+    });
+    if (!lesson) {
+      response.status(404).json({ error: "Leçon introuvable." });
+      return;
+    }
+
+    const progress = await prisma.lessonProgress.upsert({
+      where: { userId_lessonId: { userId: request.authUser!.id, lessonId: lesson.id } },
+      create: { userId: request.authUser!.id, lessonId: lesson.id, completedAt: new Date() },
+      update: { completedAt: new Date() },
+      select: { lessonId: true, startedAt: true, completedAt: true },
+    });
+    response.json({ data: progress });
+  } catch (error) {
+    next(error);
+  }
+});
+
+export { router as apiRouter };
