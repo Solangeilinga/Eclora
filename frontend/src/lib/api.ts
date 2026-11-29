@@ -49,6 +49,8 @@ export async function apiRequest<T>(
     throw new ApiError("Impossible de joindre le serveur Éclora. Vérifie que l'API est démarrée.", 0);
   }
 
+  if (response.status === 204) return undefined as T;
+
   const payload = (await response.json().catch(() => ({}))) as
     | ApiEnvelope<T>
     | { error?: string };
