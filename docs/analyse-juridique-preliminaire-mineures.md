@@ -25,7 +25,11 @@ L'applicabilité d'une loi dépend notamment du lieu d'établissement de l'entit
 
 Source principale : décret de promulgation et loi n°037-2026/ALP publiés par la CIL : https://cil.bf/wp-content/uploads/2026/10/DECRET-N%C2%B02026-1034-PF.pdf
 
-## 3. Conséquences immédiates pour Éclora
+## 3. Mode de test et conséquences pour Éclora
+
+Pendant les tests, les fonctionnalités et les contenus publiés ne sont pas filtrés selon l'âge déclaré. Aucune tranche d'âge n'est obligatoire pour utiliser l'espace membre. Ce choix est limité à l'environnement de test et ne constitue ni une conclusion juridique ni une autorisation d'ouverture publique aux mineures. Avant le lancement au Burkina Faso, les règles d'accès, de capacité, de consentement parental éventuel et de protection des données devront être validées par un juriste local.
+
+## 4. Conséquences à traiter avant le lancement
 
 1. Le choix actuel d'une tranche déclarée (13–15, 16–17, 18+) ne vérifie pas l'âge réel. La nouvelle loi doit être lue avec les règles burkinabè de capacité, de représentation et de protection de l'enfant afin de déterminer quand l'accord d'un représentant légal est requis.
 2. Il faut établir une matrice pays × tranche d'âge × type de données × base légale × consentement parental × formalité réglementaire × transfert international.
@@ -34,7 +38,7 @@ Source principale : décret de promulgation et loi n°037-2026/ALP publiés par 
 5. Éclora doit prévoir une information courte et compréhensible pour les adolescentes, une politique complète pour les adultes et responsables légaux, un canal d'exercice des droits, une procédure de retrait du consentement et un protocole de violation de données.
 6. Les contenus de santé, sexualité, consentement, violences et sécurité doivent être validés par des personnes qualifiées ; la validation éditoriale ne remplace pas la validation juridique.
 
-## 4. Décisions à prendre avant l'ouverture aux mineures
+## 5. Décisions à prendre avant l'ouverture aux mineures
 
 - Confirmer que le Burkina Faso est le seul pays d'ouverture initiale et définir les conditions d'accès depuis l'étranger.
 - Identifier l'entité juridique responsable du traitement et son établissement.
@@ -46,7 +50,7 @@ Source principale : décret de promulgation et loi n°037-2026/ALP publiés par 
 - Rédiger les CGU, politique de confidentialité, politique de conservation, règles de modération et protocole de signalement.
 - Ne pas activer le journal persistant ni les contenus sensibles pour les mineures avant ces validations.
 
-## 5. Questions ouvertes pour le conseil juridique
+## 6. Questions ouvertes pour le conseil juridique
 
 - L'accès à une bibliothèque pédagogique sans profil public ni interaction sociale constitue-t-il, dans chaque pays, une offre directe de service de la société de l'information aux mineurs au sens des règles applicables ?
 - Quelle preuve de l'autorité parentale est proportionnée et acceptable, sans collecter excessivement de documents d'identité ?
