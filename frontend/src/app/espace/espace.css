@@ -166,3 +166,19 @@
 
 .settings-list button.danger-setting{color:#9b3d55}
 .settings-list button.danger-setting:hover{background:#fff1f3}
+
+
+.age-onboarding-backdrop{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:22px;background:rgba(43,25,37,.58);backdrop-filter:blur(7px)}
+.age-onboarding-card{width:min(100%,540px);max-height:min(90vh,760px);overflow:auto;padding:clamp(24px,5vw,42px);border:1px solid #ead9e1;border-radius:22px;background:#fffaf8;box-shadow:0 24px 80px rgba(35,20,30,.22)}
+.age-onboarding-card h1{margin:12px 0;color:#49313F;font:600 clamp(28px,5vw,38px)/1.15 "Playfair Display",serif}
+.age-onboarding-card h1 em{color:#A85C78;font-weight:500}
+.age-onboarding-card>p:not(.age-onboarding-note){color:#765e6c;font-size:14px;line-height:1.7}
+.age-band-options{display:grid;gap:10px;margin:24px 0}
+.age-band-options button{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:15px 16px;border:1px solid #eadde3;border-radius:12px;background:#fff;text-align:left;color:#49313F;cursor:pointer;transition:border-color .2s,background .2s}
+.age-band-options button:hover{border-color:#A85C78;background:#fff3f6}
+.age-band-options button:disabled{opacity:.6;cursor:wait}
+.age-band-options strong{font:600 15px "DM Sans",sans-serif}
+.age-band-options span{grid-column:1;color:#806b78;font-size:12px}
+.age-band-options svg{grid-column:2;grid-row:1/3;color:#A85C78}
+.age-onboarding-note{display:flex;gap:9px;align-items:flex-start;margin:0;color:#806b78;font-size:11px;line-height:1.6}
+.age-onboarding-note svg{flex:0 0 auto;margin-top:2px;color:#A85C78}
