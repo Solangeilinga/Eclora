@@ -15,7 +15,7 @@
 
 ## Planned architecture
 
-- **Frontend:** Next.js, React, TypeScript, Tailwind CSS.
+- **Frontend:** Next.js, React, TypeScript, responsive CSS.
 - **Backend:** Node.js, Express.js, TypeScript, REST API.
 - **Database:** PostgreSQL (Supabase) with Prisma.
 - **Media:** Cloudinary for images, audio and video.
@@ -25,16 +25,14 @@
 ## Repository structure
 
 ```text
-frontend/       Next.js application
-backend/        Express API
-packages/       Shared types and validation schemas
-supabase/       SQL migrations and database configuration
+frontend/       Next.js application and member/admin interfaces
+backend/        Express API, Prisma schema and seed
 docs/           Architecture, security and product documentation
 ```
 
 ## Development status
 
-The technical foundation and first member-space prototype are in place. Supabase authentication, the Prisma data model, initial catalogue/profile/progress API routes and a frontend API client have been added. The member interface still contains preview content. The CMS, age-based access controls, persistent private journal, Cloudinary delivery, payments, production deployment and end-to-end tests remain to be completed. See [the implementation status](docs/etat-avancement.md) and [the owner setup guide](docs/guide-demarrage-proprietaire.md).
+The technical foundation, Supabase authentication, member-space pages, lesson reader, progress tracking, basic editorial dashboard and signed Cloudinary uploads are prepared. The member experience still needs real reviewed content and end-to-end testing. Age-based access controls, a securely persisted private journal, advanced quiz management, payments, production deployment and legal review remain outstanding. See [the implementation status](docs/etat-avancement.md) and [the owner setup guide](docs/guide-demarrage-proprietaire.md).
 
 ## Important
 
