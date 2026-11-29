@@ -137,6 +137,18 @@ router.patch("/journeys/:id", async (request, response, next) => {
     }
     if (body.status !== undefined) {
       if (!statuses.includes(body.status)) { response.status(400).json({ error: "Statut invalide." }); return; }
+      if (body.status === PublicationStatus.PUBLISHED) {
+        const publishedLessonCount = await prisma.journeyLesson.count({
+          where: {
+            journeyId: request.params.id,
+            lesson: { status: PublicationStatus.PUBLISHED, sensitivity: SensitivityLevel.GENERAL },
+          },
+        });
+        if (publishedLessonCount === 0) {
+          response.status(422).json({ error: "Ajoute au moins une leçon générale publiée avant de publier ce parcours." });
+          return;
+        }
+      }
       data.status = body.status as PublicationStatus;
     }
     if (body.universeId !== undefined) {
