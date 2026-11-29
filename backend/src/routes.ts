@@ -136,7 +136,18 @@ router.get("/lessons/:slug", async (request, response, next) => {
       response.status(404).json({ error: "Contenu introuvable." });
       return;
     }
-    response.json({ data: lesson });
+    const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
+    const assets = lesson.assets.map((asset) => {
+      const resourceType = asset.mediaType === "IMAGE" ? "image" : "video";
+      const extension = asset.format ? "." + asset.format : "";
+      return {
+        ...asset,
+        url: cloudName
+          ? `https://res.cloudinary.com/${cloudName}/${resourceType}/upload/${asset.publicId}${extension}`
+          : null,
+      };
+    });
+    response.json({ data: { ...lesson, assets } });
   } catch (error) {
     next(error);
   }
