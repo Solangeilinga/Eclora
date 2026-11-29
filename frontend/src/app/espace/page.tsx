@@ -15,7 +15,7 @@ import { apiRequest } from "@/lib/api";
 type Section = "home" | "explore" | "journeys" | "journal" | "profile";
 type UniverseRecord = { id: string; slug: string; title: string; description: string; journeys: { id: string }[] };
 type AgeBand = "TEEN_13_15" | "TEEN_16_17" | "ADULT_18_PLUS";
-type MemberProfile = { id: string; displayName: string | null; ageBand: AgeBand | null; createdAt: string };
+type MemberProfile = { id: string; displayName: string | null; ageBand: AgeBand | null; ageBandCorrectionUsedAt: string | null; createdAt: string };
 type JournalEntry = { id: string; content: string; createdAt: string; updatedAt: string };
 type JourneyRecord = { id: string; slug: string; title: string; summary: string; estimatedDays: number | null; universe: { slug: string; title: string }; _count: { lessons: number } };
 
@@ -57,6 +57,8 @@ export default function EspacePage() {
   const [memberAgeBand, setMemberAgeBand] = useState<AgeBand | null>(null);
   const [ageBandLoading, setAgeBandLoading] = useState(true);
   const [ageBandSaving, setAgeBandSaving] = useState(false);
+  const [ageBandEditorOpen, setAgeBandEditorOpen] = useState(false);
+  const [ageBandCorrectionUsed, setAgeBandCorrectionUsed] = useState(false);
   const [profileDraft, setProfileDraft] = useState("");
   const [profileSaving, setProfileSaving] = useState(false);
   const [privacyOpen, setPrivacyOpen] = useState(false);
@@ -113,6 +115,7 @@ export default function EspacePage() {
       .then((profile) => {
         if (!isCurrent) return;
         setMemberAgeBand(profile.ageBand);
+        setAgeBandCorrectionUsed(Boolean(profile.ageBandCorrectionUsedAt));
         if (profile.displayName) { setDisplayName(profile.displayName); setProfileDraft(profile.displayName); }
       })
       .catch(() => {
@@ -215,11 +218,13 @@ export default function EspacePage() {
   }
 
   async function saveAgeBand(value: AgeBand) {
+    if (memberAgeBand && value !== memberAgeBand && !window.confirm("Tu peux corriger ta tranche d’âge une seule fois. Cette modification adaptera les contenus visibles dans ton espace. Confirmer ?")) return;
     setAgeBandSaving(true);
     setNotice("");
     try {
       await apiRequest<MemberProfile>("/me", { method: "PATCH", body: JSON.stringify({ ageBand: value }) });
       setMemberAgeBand(value);
+      setAgeBandEditorOpen(false);
       window.location.reload();
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Impossible d’enregistrer ta tranche d’âge.");
@@ -382,6 +387,10 @@ export default function EspacePage() {
               </div>
               <small>Tu peux utiliser un pseudo. Évite d'ajouter des informations personnelles inutiles.</small>
             </div>
+            <section className="age-profile-setting">
+              <div><span className="mini-category">TRANCHE D’ÂGE</span><strong>{memberAgeBand === "TEEN_13_15" ? "13 à 15 ans" : memberAgeBand === "TEEN_16_17" ? "16 à 17 ans" : "18 ans et plus"}</strong><p>Cette tranche sert à adapter les contenus proposés dans ton espace.</p></div>
+              {ageBandCorrectionUsed ? <span className="age-correction-used">Correction déjà utilisée</span> : <button type="button" onClick={() => setAgeBandEditorOpen(true)}>Corriger ma tranche d’âge</button>}
+            </section>
             <div className="settings-list"><button onClick={() => setNotice("Ton profil utilise un nom affiché ou un pseudo. Ton identifiant de connexion et ton mot de passe sont gérés séparément par Supabase.")}><UserRound size={18} /><span><strong>Informations du compte</strong><small>Nom affiché et connexion</small></span><ChevronRight size={17} /></button><button onClick={() => setNotice("Les notifications par e-mail ou rappels ne sont pas encore activés. Aucun rappel automatique n’est envoyé par Éclora pour le moment.")}><Bell size={18} /><span><strong>Notifications</strong><small>Les rappels ne sont pas encore activés</small></span><ChevronRight size={17} /></button><button onClick={() => setPrivacyOpen((open) => !open)} aria-expanded={privacyOpen}><LockKeyhole size={18} /><span><strong>Confidentialité</strong><small>Comprendre et contrôler tes données</small></span><ChevronRight size={17} /></button><button onClick={() => setNotice("Le centre d’aide sera publié avec les coordonnées officielles d’Éclora avant l’ouverture au public.")}><CircleHelp size={18} /><span><strong>Aide et informations</strong><small>Questions fréquentes et contact</small></span><ChevronRight size={17} /></button><button onClick={() => void exportMyData()}><Download size={18} /><span><strong>Télécharger mes données</strong><small>Obtenir une copie de tes informations Éclora</small></span><ChevronRight size={17} /></button><button className="danger-setting" onClick={() => void deleteMyAccount()}><Trash2 size={18} /><span><strong>Supprimer mon compte</strong><small>Supprimer ton compte et tes données Éclora</small></span><ChevronRight size={17} /></button><button onClick={async () => { const url = process.env.NEXT_PUBLIC_SUPABASE_URL; const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY; if (!url || !key) { setNotice("La connexion Supabase n'est pas configurée."); return; } const supabase = createBrowserClient(url, key); await supabase.auth.signOut(); router.push("/connexion"); router.refresh(); }}><LogOut size={18} /><span><strong>Me déconnecter</strong><small>Fermer ma session Éclora</small></span><ChevronRight size={17} /></button></div>
             {privacyOpen && <section className="privacy-panel" aria-label="Informations de confidentialité">
               <div className="privacy-panel-heading"><LockKeyhole size={19}/><h3>Ta confidentialité, en clair</h3></div>
@@ -400,6 +409,21 @@ export default function EspacePage() {
 
         <footer className="member-footer"><span>éclora<span className="footer-dot">.</span></span><span>Apprendre · Se connaître · Grandir</span><span>Un espace pensé avec soin.</span></footer>
       </section>
+      {ageBandEditorOpen && memberAgeBand && <div className="age-onboarding-backdrop" role="dialog" aria-modal="true" aria-labelledby="age-correction-title">
+        <div className="age-onboarding-card">
+          <button type="button" className="age-correction-close" onClick={() => setAgeBandEditorOpen(false)} aria-label="Fermer">×</button>
+          <span className="member-eyebrow">MODIFIER MON PROFIL</span>
+          <h1 id="age-correction-title">Corriger ma <em>tranche d’âge.</em></h1>
+          <p>Tu peux effectuer cette correction une seule fois. Choisis la tranche qui te correspond aujourd’hui. Les contenus affichés seront adaptés après actualisation.</p>
+          <div className="age-band-options">
+            <button type="button" disabled={ageBandSaving} onClick={() => void saveAgeBand("TEEN_13_15")}><strong>13 à 15 ans</strong><span>Contenus adaptés aux adolescentes</span><ArrowRight size={17}/></button>
+            <button type="button" disabled={ageBandSaving} onClick={() => void saveAgeBand("TEEN_16_17")}><strong>16 à 17 ans</strong><span>Contenus adaptés à cette période</span><ArrowRight size={17}/></button>
+            <button type="button" disabled={ageBandSaving} onClick={() => void saveAgeBand("ADULT_18_PLUS")}><strong>18 ans et plus</strong><span>Contenus adaptés aux adultes</span><ArrowRight size={17}/></button>
+          </div>
+          <p className="age-onboarding-note"><LockKeyhole size={14}/> Cette information reste déclarative et ne constitue pas une vérification d’âge.</p>
+          {ageBandSaving && <p role="status">Enregistrement...</p>}
+        </div>
+      </div>}
       {!ageBandLoading && !memberAgeBand && <div className="age-onboarding-backdrop" role="dialog" aria-modal="true" aria-labelledby="age-onboarding-title">
         <div className="age-onboarding-card">
           <span className="member-eyebrow">TON ESPACE, À TON RYTHME</span>
