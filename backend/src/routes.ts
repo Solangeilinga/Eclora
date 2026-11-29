@@ -252,7 +252,7 @@ router.post("/lessons/:slug/quiz/answer", requireAuth, async (request, response,
 router.get("/me/progress", requireAuth, async (request, response, next) => {
   try {
     const progress = await prisma.lessonProgress.findMany({
-      where: { userId: request.authUser!.id },
+      where: { userId: request.authUser!.id, lesson: { status: "PUBLISHED", sensitivity: "GENERAL", universe: { isPublished: true } } },
       orderBy: { startedAt: "desc" },
       select: {
         startedAt: true,
@@ -291,7 +291,7 @@ router.patch("/me", requireAuth, async (request, response, next) => {
 router.post("/progress/lessons/:lessonId/start", requireAuth, async (request, response, next) => {
   try {
     const lesson = await prisma.lesson.findFirst({
-      where: { id: request.params.lessonId, status: "PUBLISHED", universe: { isPublished: true } },
+      where: { id: request.params.lessonId, status: "PUBLISHED", sensitivity: "GENERAL", universe: { isPublished: true } },
       select: { id: true },
     });
     if (!lesson) {
@@ -328,6 +328,13 @@ router.post("/progress/lessons/:lessonId/complete", requireAuth, async (request,
       response.status(404).json({ error: "Leçon introuvable." });
       return;
     }
+
+    await prisma.userProfile.upsert({
+      where: { id: request.authUser!.id },
+      create: { id: request.authUser!.id },
+      update: {},
+      select: { id: true },
+    });
 
     const progress = await prisma.lessonProgress.upsert({
       where: { userId_lessonId: { userId: request.authUser!.id, lessonId: lesson.id } },
