@@ -34,7 +34,7 @@ Dernière mise à jour : 2026-11-29.
 - Le journal dispose d'une interface de notes, d'une API authentifiée et d'un chiffrement AES-256-GCM côté serveur. Les notes sont isolées par compte et peuvent être modifiées/supprimées. Le serveur peut techniquement les déchiffrer : ce n'est pas du chiffrement de bout en bout. La fonction reste désactivée par défaut (`JOURNAL_ENABLED=false`) jusqu'à revue sécurité/juridique et validation des règles adaptées aux mineures.
 - Le téléversement signé Cloudinary et la livraison des médias publics sont préparés. Les transformations optimisées, la diffusion privée et les tests de formats restent à finaliser.
 - Le CMS couvre la création des univers, parcours et leçons, l'association des étapes, l'ajout de médias et la gestion des quiz. L'édition avancée du texte des leçons, l'archivage et la prévisualisation restent à développer.
-- Les règles d'accès selon les tranches d'âge ne sont pas encore implémentées. En attendant, l'API publique bloque les contenus PERSONAL et SENSITIVE.
+- Onboarding de tranche d'âge déclaré ajouté (13–15, 16–17, 18+), sans date de naissance complète. Les routes de catalogue, parcours, leçons, quiz et progression sont authentifiées et filtrent les contenus selon la plage d'âge recommandée. Ce n'est pas une vérification d'âge ; une assurance d'âge proportionnée, les règles pays par pays et le consentement parental lorsque requis restent à définir. Les contenus PERSONAL et SENSITIVE restent bloqués.
 - Les abonnements et paiements ne sont pas développés.
 - Les pages légales ne sont pas rédigées.
 - Le schéma Prisma inclut les versions Cloudinary et les entrées de journal chiffrées ; la migration correspondante n'a pas encore été générée ni exécutée avec un projet Supabase configuré.
