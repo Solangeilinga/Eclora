@@ -56,7 +56,7 @@ Depuis la racine du dépôt :
 ```bash
 pnpm install
 pnpm --filter @eclora/api db:generate
-pnpm --filter @eclora/api db:migrate -- --name init
+pnpm --filter @eclora/api db:migrate --name init
 pnpm --filter @eclora/api db:seed
 ```
 
