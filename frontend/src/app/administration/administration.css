@@ -48,3 +48,10 @@
 .admin-remove-option:disabled{opacity:.25;cursor:not-allowed}
 .admin-quiz-form select:disabled{background:#f8f0f3;color:#806C78;cursor:not-allowed}
 @media(max-width:560px){.admin-quiz-option{grid-template-columns:1fr auto}.admin-quiz-option>label{grid-column:1}.admin-remove-option{grid-column:2;grid-row:1}}
+
+
+.admin-review-fields{display:grid;gap:9px;width:min(100%,420px);padding:10px;border:1px solid #eadde3;border-radius:9px;background:#fffafc}
+.admin-review-fields label{display:grid;gap:5px;color:#654d5c;font-size:10px;font-weight:600}
+.admin-review-fields input[type="text"],.admin-review-fields textarea{width:100%;border:1px solid #e6d8df;border-radius:7px;padding:8px;background:#fff;color:#49313F;font:400 11px "DM Sans",sans-serif}
+.admin-review-fields label:has(input[type="checkbox"]){display:flex;align-items:flex-start;gap:7px;font-weight:500;line-height:1.5}
+.admin-review-fields input[type="checkbox"]{accent-color:#754052;margin-top:2px}
