@@ -110,6 +110,21 @@ export default function LessonDetailPage() {
             {asset.url && asset.mediaType === "VIDEO" && <video src={asset.url} controls preload="metadata" />}
             {asset.url && asset.mediaType === "AUDIO" && <audio src={asset.url} controls preload="metadata" />}
           </div>)}</div>}
+          {quiz && <section className="lesson-quiz">
+            <p className="content-eyebrow">POUR ALLER UN PEU PLUS LOIN</p>
+            <h2>{quiz.title}</h2>
+            {quiz.questions.map((question, index) => <article className="lesson-quiz-question" key={question.id}>
+              <h3>{index + 1}. {question.prompt}</h3>
+              <div className="lesson-quiz-options">
+                {question.options.map((option) => <label className={quizAnswers[question.id] === option.id ? "selected" : ""} key={option.id}>
+                  <input type="radio" name={question.id} value={option.id} checked={quizAnswers[question.id] === option.id} disabled={!!quizFeedback[question.id]} onChange={() => setQuizAnswers((value) => ({ ...value, [question.id]: option.id }))} />
+                  <span>{option.label}</span>
+                </label>)}
+              </div>
+              {!quizFeedback[question.id] && <button className="lesson-quiz-submit" disabled={!quizAnswers[question.id] || quizSubmitting === question.id} onClick={() => void submitQuizAnswer(question.id)}>{quizSubmitting === question.id ? "Vérification..." : "Valider ma réponse"}</button>}
+              {quizFeedback[question.id] && <p className={quizFeedback[question.id].isCorrect ? "quiz-feedback correct" : "quiz-feedback"}>{quizFeedback[question.id].isCorrect ? "Bonne réponse !" : "Ce n’est pas la bonne réponse."} {quizFeedback[question.id].feedback}</p>}
+            </article>)}
+          </section>}
           <div className="lesson-complete">
             <div><strong>Tu as terminé cette étape ?</strong><p>Tu peux l'indiquer pour suivre ton avancée.</p></div>
             <button onClick={() => void markComplete()} disabled={saving || completed}>{completed ? <><Check size={16} /> Étape terminée</> : saving ? "Enregistrement..." : "Marquer comme terminée"}</button>
