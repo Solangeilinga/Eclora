@@ -30,7 +30,7 @@ Dernière mise à jour : 2026-11-29.
 - Le catalogue, les parcours détaillés et le lecteur de leçons sont connectés à l'API. L'expérience reste à tester avec des contenus réels.
 - L'espace membre contient encore des contenus de démonstration.
 - La progression est enregistrable depuis le lecteur de leçon et les étapes terminées sont affichées dans le détail d'un parcours.
-- Le profil est récupéré et le nom affiché peut être modifié depuis l'espace membre.
+- Le profil est récupéré et le nom affiché peut être modifié depuis l'espace membre. L'export JSON des données applicatives et la suppression de compte via Supabase Admin API sont ajoutés ; la suppression complète dépend de la clé service_role côté serveur et doit être testée sur un compte de test.
 - Le journal dispose d'une interface de notes, d'une API authentifiée et d'un chiffrement AES-256-GCM côté serveur. Les notes sont isolées par compte et peuvent être modifiées/supprimées. Le serveur peut techniquement les déchiffrer : ce n'est pas du chiffrement de bout en bout. La fonction reste désactivée par défaut (`JOURNAL_ENABLED=false`) jusqu'à revue sécurité/juridique et validation des règles adaptées aux mineures.
 - Le téléversement signé Cloudinary et la livraison des médias publics sont préparés. Les transformations optimisées, la diffusion privée et les tests de formats restent à finaliser.
 - Le CMS couvre la création des univers, parcours et leçons, l'association des étapes, l'ajout de médias et la gestion des quiz. L'édition avancée du texte des leçons, l'archivage et la prévisualisation restent à développer.
