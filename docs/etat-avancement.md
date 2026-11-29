@@ -9,6 +9,7 @@ Dernière mise à jour : 2026-11-29.
 - Espace membre responsive en version aperçu.
 - Page d'inscription / connexion Supabase SSR.
 - Callback de confirmation d'e-mail.
+- Proxy Next.js 16 pour rafraîchir les sessions Supabase et synchroniser les cookies.
 - Protection serveur de la route /espace.
 - Schéma Prisma pour univers, parcours, leçons, médias, quiz, profils et progression.
 - Seed initial des cinq univers.
