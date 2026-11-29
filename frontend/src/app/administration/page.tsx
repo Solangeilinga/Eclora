@@ -129,7 +129,7 @@ export default function AdministrationPage() {
     try {
       const signature = await apiRequest<UploadSignature>("/admin/media/signature", {
         method: "POST",
-        body: JSON.stringify({ mediaType }),
+        body: JSON.stringify({ mediaType, lessonId: lesson.id }),
       });
       const form = new FormData();
       form.append("file", file);
