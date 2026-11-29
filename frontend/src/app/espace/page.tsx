@@ -15,6 +15,7 @@ import { apiRequest } from "@/lib/api";
 type Section = "home" | "explore" | "journeys" | "journal" | "profile";
 type UniverseRecord = { id: string; slug: string; title: string; description: string; journeys: { id: string }[] };
 type MemberProfile = { id: string; displayName: string | null; createdAt: string };
+type JourneyRecord = { id: string; slug: string; title: string; summary: string; estimatedDays: number | null; universe: { slug: string; title: string }; _count: { lessons: number } };
 
 const navItems: { id: Section; label: string; icon: typeof Home }[] = [
   { id: "home", label: "Accueil", icon: Home },
@@ -50,6 +51,7 @@ export default function EspacePage() {
   const [profileDraft, setProfileDraft] = useState("");
   const [profileSaving, setProfileSaving] = useState(false);
   const [catalogueTopics, setCatalogueTopics] = useState(topics);
+  const [journeyCards, setJourneyCards] = useState(journeys);
 
   useEffect(() => {
     let isCurrent = true;
@@ -72,6 +74,28 @@ export default function EspacePage() {
       })
       .catch(() => {
         // Keep the clearly labelled preview catalogue when the API is not configured.
+      });
+
+    apiRequest<JourneyRecord[]>("/journeys")
+      .then((items) => {
+        if (!isCurrent || items.length === 0) return;
+        setJourneyCards(
+          items.map((item, index) => {
+            const visual = journeys[index % journeys.length];
+            return {
+              title: item.title,
+              category: item.universe.title.toUpperCase(),
+              duration: item.estimatedDays ? String(item.estimatedDays) + " jours" : "À ton rythme",
+              lessons: String(item._count.lessons) + " étapes",
+              progress: 0,
+              tone: visual.tone,
+              icon: visual.icon,
+            };
+          }),
+        );
+      })
+      .catch(() => {
+        // Keep preview journeys until the API and database are configured.
       });
 
     apiRequest<MemberProfile>("/me")
@@ -208,7 +232,7 @@ export default function EspacePage() {
         {active === "journeys" && (
           <div className="member-content inner-page">
             <p className="member-eyebrow">APPRENDRE, UN PAS À LA FOIS</p><h1>Mes <em>parcours.</em></h1><p className="welcome-subtitle">Des chemins guidés pour explorer un sujet et mettre tes découvertes en pratique.</p>
-            <div className="journey-list">{journeys.map(({ title, category, duration, lessons, progress, tone, icon: Icon }) => <article className={`journey-item ${tone}`} key={title}><div className="journey-item-icon"><Icon size={23} /></div><div className="journey-item-content"><span className="mini-category">{category}</span><h2>{title}</h2><div className="journey-meta"><span><Clock3 size={13} /> {duration}</span><span><BookOpen size={13} /> {lessons}</span></div><div className="progress-track"><span style={{ width: progress + "%" }} /></div><small>{progress ? progress + "% terminé" : "À commencer"}</small></div><button className="round-arrow" onClick={() => setNotice("Le contenu de ce parcours sera ajouté lors de la création de la bibliothèque.")} aria-label={`Ouvrir ${title}`}><ArrowRight size={19} /></button></article>)}</div>
+            <div className="journey-list">{journeyCards.map(({ title, category, duration, lessons, progress, tone, icon: Icon }) => <article className={`journey-item ${tone}`} key={title}><div className="journey-item-icon"><Icon size={23} /></div><div className="journey-item-content"><span className="mini-category">{category}</span><h2>{title}</h2><div className="journey-meta"><span><Clock3 size={13} /> {duration}</span><span><BookOpen size={13} /> {lessons}</span></div><div className="progress-track"><span style={{ width: progress + "%" }} /></div><small>{progress ? progress + "% terminé" : "À commencer"}</small></div><button className="round-arrow" onClick={() => setNotice("Le contenu de ce parcours sera ajouté lors de la création de la bibliothèque.")} aria-label={`Ouvrir ${title}`}><ArrowRight size={19} /></button></article>)}</div>
             <div className="gentle-note"><Sparkles size={18} /><p>Tu n'as pas besoin de tout faire aujourd'hui. Choisis simplement ce qui te parle.</p></div>
           </div>
         )}
