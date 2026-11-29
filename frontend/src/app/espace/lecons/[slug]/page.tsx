@@ -7,6 +7,8 @@ import { ArrowLeft, Check, Clock3, LockKeyhole } from "lucide-react";
 import { apiRequest } from "@/lib/api";
 import "../../contenu.css";
 
+type MemberProgress = { completedAt: string | null; lesson: { id: string } };
+
 type LessonDetail = {
   id: string;
   slug: string;
@@ -44,6 +46,8 @@ export default function LessonDetailPage() {
         if (!active) return;
         setLesson(data);
         await apiRequest("/me");
+        const progress = await apiRequest<MemberProgress[]>("/me/progress");
+        if (active && progress.some((item) => item.lesson.id === data.id && item.completedAt)) setCompleted(true);
         await apiRequest("/progress/lessons/" + data.id + "/start", { method: "POST" });
       })
       .catch((caught) => { if (active) setError(caught instanceof Error ? caught.message : "Leçon indisponible."); })
