@@ -18,6 +18,9 @@ Dernière mise à jour : 2026-11-29.
 - API protégée du profil et de la progression des leçons.
 - API de lecture de quiz qui ne renvoie pas les réponses correctes.
 - API protégée de validation d'une réponse à un quiz.
+- API d'administration pour créer, modifier et supprimer les quiz des leçons générales.
+- Éditeur de quiz dans le CMS avec questions, réponses et choix de la bonne réponse.
+- Affichage des quiz dans le lecteur de leçon ; les réponses correctes restent côté serveur.
 - Pages de détail d'un parcours et d'une leçon, avec suivi de progression et restauration des étapes terminées.
 - Client frontend pour appeler l'API avec le jeton Supabase.
 - Documentation de démarrage propriétaire.
@@ -28,13 +31,13 @@ Dernière mise à jour : 2026-11-29.
 - L'espace membre contient encore des contenus de démonstration.
 - La progression est enregistrable depuis le lecteur de leçon et les étapes terminées sont affichées dans le détail d'un parcours.
 - Le profil est récupéré et le nom affiché peut être modifié depuis l'espace membre.
-- Le journal est volontairement non persistant dans la maquette. Ne pas y saisir de données intimes réelles.
+- Le journal dispose d'une interface de notes, d'une API authentifiée et d'un chiffrement AES-256-GCM côté serveur. Les notes sont isolées par compte et peuvent être modifiées/supprimées. Le serveur peut techniquement les déchiffrer : ce n'est pas du chiffrement de bout en bout. La fonction reste désactivée par défaut (`JOURNAL_ENABLED=false`) jusqu'à revue sécurité/juridique et validation des règles adaptées aux mineures.
 - Le téléversement signé Cloudinary et la livraison des médias publics sont préparés. Les transformations optimisées, la diffusion privée et les tests de formats restent à finaliser.
-- Le CMS couvre la création des univers, parcours et leçons, l'association des étapes et l'ajout de médias. L'édition avancée des contenus, la gestion des quiz, l'archivage et la prévisualisation restent à développer.
+- Le CMS couvre la création des univers, parcours et leçons, l'association des étapes, l'ajout de médias et la gestion des quiz. L'édition avancée du texte des leçons, l'archivage et la prévisualisation restent à développer.
 - Les règles d'accès selon les tranches d'âge ne sont pas encore implémentées. En attendant, l'API publique bloque les contenus PERSONAL et SENSITIVE.
 - Les abonnements et paiements ne sont pas développés.
 - Les pages légales ne sont pas rédigées.
-- Le schéma Prisma inclut les versions Cloudinary ; la migration correspondante n'a pas encore été générée ni exécutée avec un projet Supabase configuré.
+- Le schéma Prisma inclut les versions Cloudinary et les entrées de journal chiffrées ; la migration correspondante n'a pas encore été générée ni exécutée avec un projet Supabase configuré.
 - Les tests réels n'ont pas été exécutés avec un projet Supabase configuré.
 - Un workflow GitHub Actions de typecheck et build est ajouté ; son résultat n'a pas encore été vérifié dans cette session.
 - Aucun déploiement de production n'est confirmé.
