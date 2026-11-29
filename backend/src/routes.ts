@@ -123,6 +123,7 @@ router.get("/lessons/:slug", async (request, response, next) => {
             mediaType: true,
             publicId: true,
             format: true,
+            version: true,
             durationSec: true,
             altText: true,
             caption: true,
@@ -139,11 +140,12 @@ router.get("/lessons/:slug", async (request, response, next) => {
     const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
     const assets = lesson.assets.map((asset) => {
       const resourceType = asset.mediaType === "IMAGE" ? "image" : "video";
+      const version = asset.version ? "v" + asset.version + "/" : "";
       const extension = asset.format ? "." + asset.format : "";
       return {
         ...asset,
         url: cloudName
-          ? `https://res.cloudinary.com/${cloudName}/${resourceType}/upload/${asset.publicId}${extension}`
+          ? `https://res.cloudinary.com/${cloudName}/${resourceType}/upload/${version}${asset.publicId}${extension}`
           : null,
       };
     });
