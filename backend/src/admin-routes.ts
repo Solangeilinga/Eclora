@@ -190,7 +190,7 @@ router.post("/lessons", async (request, response, next) => {
 router.patch("/lessons/:id", async (request, response, next) => {
   try {
     const body = request.body ?? {};
-    const current = await prisma.lesson.findUnique({ where: { id: request.params.id }, select: { sensitivity: true, reviewedAt: true, status: true } });
+    const current = await prisma.lesson.findUnique({ where: { id: request.params.id }, select: { sensitivity: true, reviewedAt: true, status: true, _count: { select: { assets: true } } } });
     if (!current) { response.status(404).json({ error: "Leçon introuvable." }); return; }
 
     const data: Prisma.LessonUpdateInput = {};
@@ -213,6 +213,10 @@ router.patch("/lessons/:id", async (request, response, next) => {
     }
     if (body.sensitivity !== undefined) {
       if (!sensitivities.includes(body.sensitivity)) { response.status(400).json({ error: "Niveau de sensibilité invalide." }); return; }
+      if (body.sensitivity !== SensitivityLevel.GENERAL && current.sensitivity === SensitivityLevel.GENERAL && current._count.assets > 0) {
+        response.status(422).json({ error: "Retire d'abord les médias publics avant de rendre cette leçon personnelle ou sensible." });
+        return;
+      }
       data.sensitivity = body.sensitivity as SensitivityLevel;
     }
     if (body.estimatedMinutes !== undefined) data.estimatedMinutes = Number.isInteger(body.estimatedMinutes) && body.estimatedMinutes > 0 ? body.estimatedMinutes : null;
