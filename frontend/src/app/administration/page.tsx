@@ -10,12 +10,16 @@ import "./administration.css";
 type Universe = { id: string; slug: string; title: string; description: string; isPublished?: boolean };
 type Journey = { id: string; slug: string; title: string; summary: string; status: string; universe: { id: string; title: string }; lessons: { lessonId: string; position: number }[] };
 type Lesson = { id: string; slug: string; title: string; summary: string; status: string; sensitivity: string; contentType: string; universe: { id: string; title: string } };
+type AdminQuiz = { id: string; title: string; lessonId: string; lesson: { title: string; slug: string; universe: { title: string } }; questions: { id: string; prompt: string; options: { id: string; label: string; isCorrect: boolean; feedback: string | null }[] }[] };
+type QuizDraftQuestion = { prompt: string; options: { label: string; isCorrect: boolean; feedback: string }[] };
 type UploadSignature = { cloudName: string; apiKey: string; timestamp: number; folder: string; resourceType: string; signature: string };
 
 export default function AdministrationPage() {
   const [universes, setUniverses] = useState<Universe[]>([]);
   const [journeys, setJourneys] = useState<Journey[]>([]);
   const [lessons, setLessons] = useState<Lesson[]>([]);
+  const [quizzes, setQuizzes] = useState<AdminQuiz[]>([]);
+  const [quizForm, setQuizForm] = useState({ lessonId: "", title: "", questions: [{ prompt: "", options: [{ label: "", isCorrect: true, feedback: "" }, { label: "", isCorrect: false, feedback: "" }] }] as QuizDraftQuestion[] });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -29,14 +33,16 @@ export default function AdministrationPage() {
   async function refresh() {
     setError("");
     try {
-      const [nextUniverses, nextJourneys, nextLessons] = await Promise.all([
+      const [nextUniverses, nextJourneys, nextLessons, nextQuizzes] = await Promise.all([
         apiRequest<Universe[]>("/admin/universes"),
         apiRequest<Journey[]>("/admin/journeys"),
         apiRequest<Lesson[]>("/admin/lessons"),
+        apiRequest<AdminQuiz[]>("/admin/quizzes"),
       ]);
       setUniverses(nextUniverses);
       setJourneys(nextJourneys);
       setLessons(nextLessons);
+      setQuizzes(nextQuizzes);
       setJourneyLessonSelections(Object.fromEntries(nextJourneys.map((journey) => [journey.id, journey.lessons.map((item) => item.lessonId)] as const)));
       if (!journeyForm.universeId && nextUniverses[0]) setJourneyForm((value) => ({ ...value, universeId: nextUniverses[0].id }));
       if (!lessonForm.universeId && nextUniverses[0]) setLessonForm((value) => ({ ...value, universeId: nextUniverses[0].id }));
@@ -186,6 +192,44 @@ export default function AdministrationPage() {
     }
   }
 
+  function loadQuiz(quiz: AdminQuiz) {
+    setQuizForm({ lessonId: quiz.lessonId, title: quiz.title, questions: quiz.questions.map((question) => ({ prompt: question.prompt, options: question.options.map((option) => ({ label: option.label, isCorrect: option.isCorrect, feedback: option.feedback ?? "" })) })) });
+  }
+
+  function addQuizQuestion() {
+    setQuizForm((value) => ({ ...value, questions: [...value.questions, { prompt: "", options: [{ label: "", isCorrect: true, feedback: "" }, { label: "", isCorrect: false, feedback: "" }] }] }));
+  }
+
+  function updateQuizQuestion(index: number, patch: Partial<QuizDraftQuestion>) {
+    setQuizForm((value) => ({ ...value, questions: value.questions.map((question, i) => i === index ? { ...question, ...patch } : question) }));
+  }
+
+  function updateQuizOption(questionIndex: number, optionIndex: number, patch: Partial<QuizDraftQuestion["options"][number]>) {
+    setQuizForm((value) => ({ ...value, questions: value.questions.map((question, i) => i !== questionIndex ? question : { ...question, options: question.options.map((option, j) => j === optionIndex ? { ...option, ...patch } : option) }) }));
+  }
+
+  function addQuizOption(questionIndex: number) {
+    setQuizForm((value) => ({ ...value, questions: value.questions.map((question, i) => i === questionIndex && question.options.length < 6 ? { ...question, options: [...question.options, { label: "", isCorrect: false, feedback: "" }] } : question) }));
+  }
+
+  async function saveQuiz(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!quizForm.lessonId) return;
+    setSaving(true); setError(""); setMessage("");
+    try {
+      await apiRequest("/admin/lessons/" + quizForm.lessonId + "/quiz", { method: "PUT", body: JSON.stringify({ title: quizForm.title, questions: quizForm.questions }) });
+      setMessage("Quiz enregistré."); await refresh();
+    } catch (caught) { setError(caught instanceof Error ? caught.message : "Impossible d’enregistrer le quiz."); }
+    finally { setSaving(false); }
+  }
+
+  async function deleteQuiz(quiz: AdminQuiz) {
+    if (!window.confirm("Supprimer le quiz « " + quiz.title + " » ?")) return;
+    setSaving(true); setError("");
+    try { await apiRequest("/admin/lessons/" + quiz.lessonId + "/quiz", { method: "DELETE" }); setQuizzes((items) => items.filter((item) => item.id !== quiz.id)); setMessage("Quiz supprimé."); }
+    catch (caught) { setError(caught instanceof Error ? caught.message : "Suppression impossible."); }
+    finally { setSaving(false); }
+  }
   async function signOut() {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -288,6 +332,26 @@ export default function AdministrationPage() {
               </section>
             </div>
 
+            <section className="admin-panel admin-list-panel admin-quiz-panel">
+              <div className="admin-panel-title"><Check size={18} /><div><h2>Quiz des leçons</h2><p>Crée des questions et définis une seule bonne réponse pour chacune.</p></div></div>
+              <div className="admin-quiz-existing">
+                {quizzes.map((quiz) => <div className="admin-simple-row" key={quiz.id}><div><strong>{quiz.title}</strong><small>{quiz.lesson.title} · {quiz.questions.length} question(s)</small></div><div className="admin-quiz-actions"><button type="button" onClick={() => loadQuiz(quiz)}>Modifier</button><button type="button" onClick={() => void deleteQuiz(quiz)} disabled={saving}>Supprimer</button></div></div>)}
+                {quizzes.length === 0 && <p className="admin-empty">Aucun quiz créé pour le moment.</p>}
+              </div>
+              <form className="admin-quiz-form" onSubmit={(event) => void saveQuiz(event)}>
+                <label>Leçon<select required value={quizForm.lessonId} onChange={(event) => setQuizForm((value) => ({ ...value, lessonId: event.target.value }))}><option value="">Choisir une leçon générale</option>{lessons.filter((lesson) => lesson.sensitivity === "GENERAL").map((lesson) => <option key={lesson.id} value={lesson.id}>{lesson.title}</option>)}</select></label>
+                <label>Titre du quiz<input required maxLength={140} value={quizForm.title} onChange={(event) => setQuizForm((value) => ({ ...value, title: event.target.value }))} placeholder="Vérifier ce que j’ai retenu" /></label>
+                {quizForm.questions.map((question, questionIndex) => <fieldset className="admin-quiz-question" key={questionIndex}>
+                  <legend>Question {questionIndex + 1}</legend>
+                  <label>Énoncé<textarea required maxLength={500} rows={2} value={question.prompt} onChange={(event) => updateQuizQuestion(questionIndex, { prompt: event.target.value })} /></label>
+                  {question.options.map((option, optionIndex) => <div className="admin-quiz-option" key={optionIndex}><input required maxLength={240} value={option.label} onChange={(event) => updateQuizOption(questionIndex, optionIndex, { label: event.target.value })} placeholder={"Réponse " + (optionIndex + 1)} /><label><input type="radio" name={"correct-" + questionIndex} checked={option.isCorrect} onChange={() => setQuizForm((value) => ({ ...value, questions: value.questions.map((item, i) => i !== questionIndex ? item : { ...item, options: item.options.map((answer, j) => ({ ...answer, isCorrect: j === optionIndex })) }) }))} /> Bonne réponse</label></div>)}
+                  <button type="button" className="admin-add-option" onClick={() => addQuizOption(questionIndex)} disabled={question.options.length >= 6}>Ajouter une réponse</button>
+                  <label>Explication (facultatif)<textarea rows={2} maxLength={500} value={question.options.find((option) => option.isCorrect)?.feedback ?? ""} onChange={(event) => { const correctIndex = question.options.findIndex((option) => option.isCorrect); if (correctIndex >= 0) updateQuizOption(questionIndex, correctIndex, { feedback: event.target.value }); }} /></label>
+                  {quizForm.questions.length > 1 && <button type="button" className="admin-remove-question" onClick={() => setQuizForm((value) => ({ ...value, questions: value.questions.filter((_, i) => i !== questionIndex) }))}>Retirer cette question</button>}
+                </fieldset>)}
+                <div className="admin-quiz-form-actions"><button type="button" className="admin-add-option" onClick={addQuizQuestion} disabled={quizForm.questions.length >= 20}>Ajouter une question</button><button className="admin-submit" disabled={saving || !quizForm.lessonId}>Enregistrer le quiz</button></div>
+              </form>
+            </section>
             <section className="admin-panel admin-list-panel">
               <div className="admin-panel-title"><BookOpen size={18} /><div><h2>Bibliothèque des leçons</h2><p>Ajoute les médias et publie uniquement les contenus validés.</p></div></div>
               {lessons.length === 0 && <p className="admin-empty">Aucune leçon pour le moment. Crée ton premier brouillon ci-dessus.</p>}
