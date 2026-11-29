@@ -173,6 +173,7 @@ export default function AdministrationPage() {
           mediaType,
           publicId: uploaded.public_id,
           format: uploaded.format,
+          version: uploaded.version,
           durationSec: uploaded.duration ? Math.round(uploaded.duration) : null,
           altText: mediaType === "image" ? file.name : null,
         }),
