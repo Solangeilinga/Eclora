@@ -5,6 +5,10 @@ import { requireAdmin, requireAuth } from "./auth.js";
 import { prisma } from "./prisma.js";
 
 const router = Router();
+
+function routeParam(value: string | string[] | undefined): string {
+  return Array.isArray(value) ? value[0] ?? "" : value ?? "";
+}
 router.use(requireAuth, requireAdmin);
 
 const statuses = Object.values(PublicationStatus);
@@ -72,7 +76,7 @@ router.patch("/universes/:id", async (request, response, next) => {
       if (typeof body.isPublished !== "boolean") { response.status(400).json({ error: "isPublished doit être un booléen." }); return; }
       data.isPublished = body.isPublished;
     }
-    const result = await prisma.universe.update({ where: { id: request.params.id }, data });
+    const result = await prisma.universe.update({ where: { id: routeParam(request.params.id) }, data });
     response.json({ data: result });
   } catch (error) { next(error); }
 });
@@ -140,7 +144,7 @@ router.patch("/journeys/:id", async (request, response, next) => {
       if (body.status === PublicationStatus.PUBLISHED) {
         const publishedLessonCount = await prisma.journeyLesson.count({
           where: {
-            journeyId: request.params.id,
+            journeyId: routeParam(request.params.id),
             lesson: { status: PublicationStatus.PUBLISHED, sensitivity: SensitivityLevel.GENERAL },
           },
         });
@@ -155,7 +159,7 @@ router.patch("/journeys/:id", async (request, response, next) => {
       if (typeof body.universeId !== "string") { response.status(400).json({ error: "Univers invalide." }); return; }
       data.universe = { connect: { id: body.universeId } };
     }
-    const result = await prisma.journey.update({ where: { id: request.params.id }, data });
+    const result = await prisma.journey.update({ where: { id: routeParam(request.params.id) }, data });
     response.json({ data: result });
   } catch (error) { next(error); }
 });
@@ -174,7 +178,7 @@ router.put("/journeys/:id/lessons", async (request, response, next) => {
     }
 
     const journey = await prisma.journey.findUnique({
-      where: { id: request.params.id },
+      where: { id: routeParam(request.params.id) },
       select: { id: true, universeId: true },
     });
     if (!journey) {
@@ -254,7 +258,7 @@ router.post("/lessons", async (request, response, next) => {
 router.patch("/lessons/:id", async (request, response, next) => {
   try {
     const body = request.body ?? {};
-    const current = await prisma.lesson.findUnique({ where: { id: request.params.id }, select: { sensitivity: true, reviewedAt: true, status: true, _count: { select: { assets: true } } } });
+    const current = await prisma.lesson.findUnique({ where: { id: routeParam(request.params.id) }, select: { sensitivity: true, reviewedAt: true, status: true, _count: { select: { assets: true } } } });
     if (!current) { response.status(404).json({ error: "Leçon introuvable." }); return; }
 
     const data: Prisma.LessonUpdateInput = {};
@@ -311,7 +315,7 @@ router.patch("/lessons/:id", async (request, response, next) => {
       if (typeof body.universeId !== "string") { response.status(400).json({ error: "Univers invalide." }); return; }
       data.universe = { connect: { id: body.universeId } };
     }
-    const result = await prisma.lesson.update({ where: { id: request.params.id }, data });
+    const result = await prisma.lesson.update({ where: { id: routeParam(request.params.id) }, data });
     response.json({ data: result });
   } catch (error) { next(error); }
 });
@@ -336,7 +340,7 @@ router.get("/quizzes", async (request, response, next) => {
 
 router.put("/lessons/:lessonId/quiz", async (request, response, next) => {
   try {
-    const lessonId = request.params.lessonId;
+    const lessonId = routeParam(request.params.lessonId);
     const body = request.body ?? {};
     if (!requiredText(body.title, 140) || !Array.isArray(body.questions) || body.questions.length < 1 || body.questions.length > 20) {
       response.status(400).json({ error: "Un titre et entre 1 et 20 questions sont requis." });
@@ -425,7 +429,7 @@ router.put("/lessons/:lessonId/quiz", async (request, response, next) => {
 
 router.delete("/lessons/:lessonId/quiz", async (request, response, next) => {
   try {
-    const quiz = await prisma.quiz.findUnique({ where: { lessonId: request.params.lessonId }, select: { id: true } });
+    const quiz = await prisma.quiz.findUnique({ where: { lessonId: routeParam(request.params.lessonId) }, select: { id: true } });
     if (!quiz) { response.status(404).json({ error: "Quiz introuvable." }); return; }
     await prisma.quiz.delete({ where: { id: quiz.id } });
     response.status(204).end();
