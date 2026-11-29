@@ -9,7 +9,7 @@ import "./administration.css";
 
 type Universe = { id: string; slug: string; title: string; description: string; isPublished?: boolean };
 type Journey = { id: string; slug: string; title: string; summary: string; status: string; universe: { id: string; title: string }; lessons: { lessonId: string; position: number }[] };
-type Lesson = { id: string; slug: string; title: string; summary: string; status: string; sensitivity: string; contentType: string; contentMarkdown?: string | null; recommendedMinAge?: number | null; recommendedMaxAge?: number | null; reviewedAt?: string | null; reviewedByName?: string | null; reviewedByQualification?: string | null; reviewNotes?: string | null; universe: { id: string; title: string } };
+type Lesson = { id: string; slug: string; title: string; summary: string; status: string; sensitivity: string; requiresExpertReview: boolean; contentType: string; contentMarkdown?: string | null; recommendedMinAge?: number | null; recommendedMaxAge?: number | null; reviewedAt?: string | null; reviewedByName?: string | null; reviewedByQualification?: string | null; reviewNotes?: string | null; universe: { id: string; title: string } };
 type AdminQuiz = { id: string; title: string; lessonId: string; lesson: { title: string; slug: string; universe: { title: string } }; questions: { id: string; prompt: string; options: { id: string; label: string; isCorrect: boolean; feedback: string | null }[] }[] };
 type QuizDraftQuestion = { prompt: string; options: { label: string; isCorrect: boolean; feedback: string }[] };
 type UploadSignature = { cloudName: string; apiKey: string; timestamp: number; folder: string; resourceType: string; signature: string };
@@ -30,7 +30,7 @@ export default function AdministrationPage() {
   const [journeyLessonSelections, setJourneyLessonSelections] = useState<Record<string, string[]>>({});
   const [universeForm, setUniverseForm] = useState({ title: "", slug: "", description: "" });
   const [journeyForm, setJourneyForm] = useState({ title: "", slug: "", summary: "", universeId: "", estimatedDays: "7" });
-  const [lessonForm, setLessonForm] = useState({ title: "", slug: "", summary: "", universeId: "", contentType: "ARTICLE", sensitivity: "GENERAL", recommendedMinAge: "", recommendedMaxAge: "", contentMarkdown: "" });
+  const [lessonForm, setLessonForm] = useState({ title: "", slug: "", summary: "", universeId: "", contentType: "ARTICLE", sensitivity: "GENERAL", requiresExpertReview: false, recommendedMinAge: "", recommendedMaxAge: "", contentMarkdown: "" });
   const [editingLessonId, setEditingLessonId] = useState<string | null>(null);
 
   async function refresh() {
@@ -137,6 +137,7 @@ export default function AdministrationPage() {
       universeId: lesson.universe.id,
       contentType: lesson.contentType,
       sensitivity: lesson.sensitivity,
+      requiresExpertReview: lesson.requiresExpertReview,
       recommendedMinAge: lesson.recommendedMinAge == null ? "" : String(lesson.recommendedMinAge),
       recommendedMaxAge: lesson.recommendedMaxAge == null ? "" : String(lesson.recommendedMaxAge),
       contentMarkdown: lesson.contentMarkdown ?? "",
@@ -160,7 +161,7 @@ export default function AdministrationPage() {
   }
 
   async function publishLesson(lesson: Lesson) {
-    const needsReview = lesson.sensitivity !== "GENERAL";
+    const needsReview = lesson.sensitivity !== "GENERAL" || lesson.requiresExpertReview;
     const review = reviewDetails[lesson.id] ?? { name: "", qualification: "", notes: "" };
     if (needsReview && (!reviewChecks[lesson.id] || !review.name.trim() || !review.qualification.trim())) return;
     setSaving(true);
@@ -354,7 +355,7 @@ export default function AdministrationPage() {
                   <div className="admin-form-columns">
                     <label>Univers<select required value={lessonForm.universeId} onChange={(e) => setLessonForm({ ...lessonForm, universeId: e.target.value })}><option value="">Choisir un univers</option>{universes.map((u) => <option key={u.id} value={u.id}>{u.title}</option>)}</select></label>
                     <label>Type<select value={lessonForm.contentType} onChange={(e) => setLessonForm({ ...lessonForm, contentType: e.target.value })}><option value="ARTICLE">Article</option><option value="VIDEO">Vidéo</option><option value="AUDIO">Audio</option><option value="EXERCISE">Exercice</option></select></label>
-                    <label>Sensibilité<select value={lessonForm.sensitivity} onChange={(e) => setLessonForm({ ...lessonForm, sensitivity: e.target.value })}><option value="GENERAL">Général</option><option value="PERSONAL">Personnel</option><option value="SENSITIVE">Sensible</option></select></label><label>Âge minimum conseillé<input type="number" min="13" max="120" value={lessonForm.recommendedMinAge} onChange={(e) => setLessonForm({ ...lessonForm, recommendedMinAge: e.target.value })} placeholder="Facultatif" /></label><label>Âge maximum conseillé<input type="number" min="13" max="120" value={lessonForm.recommendedMaxAge} onChange={(e) => setLessonForm({ ...lessonForm, recommendedMaxAge: e.target.value })} placeholder="Facultatif" /></label>
+                    <label>Sensibilité<select value={lessonForm.sensitivity} onChange={(e) => setLessonForm({ ...lessonForm, sensitivity: e.target.value })}><option value="GENERAL">Général</option><option value="PERSONAL">Personnel</option><option value="SENSITIVE">Sensible</option></select></label><label className="admin-review-toggle"><input type="checkbox" checked={lessonForm.requiresExpertReview} onChange={(e) => setLessonForm({ ...lessonForm, requiresExpertReview: e.target.checked })} /> Relecture par une personne experte obligatoire (santé, psychologie, protection, droit…)</label><label>Âge minimum conseillé<input type="number" min="13" max="120" value={lessonForm.recommendedMinAge} onChange={(e) => setLessonForm({ ...lessonForm, recommendedMinAge: e.target.value })} placeholder="Facultatif" /></label><label>Âge maximum conseillé<input type="number" min="13" max="120" value={lessonForm.recommendedMaxAge} onChange={(e) => setLessonForm({ ...lessonForm, recommendedMaxAge: e.target.value })} placeholder="Facultatif" /></label>
                     <label>Titre<input required maxLength={140} value={lessonForm.title} onChange={(e) => setLessonForm({ ...lessonForm, title: e.target.value })} /></label>
                     <label>Identifiant URL<input required pattern="[a-z0-9]+(-[a-z0-9]+)*" value={lessonForm.slug} onChange={(e) => setLessonForm({ ...lessonForm, slug: e.target.value })} placeholder="titre-de-la-lecon" /></label>
                     <label className="admin-full">Résumé<textarea required maxLength={600} rows={2} value={lessonForm.summary} onChange={(e) => setLessonForm({ ...lessonForm, summary: e.target.value })} /></label>
@@ -423,13 +424,13 @@ export default function AdministrationPage() {
                     <label className="admin-upload"><UploadCloud size={15} /> Vidéo<input type="file" accept="video/*" disabled={saving} onChange={(e) => void uploadMedia(e.target.files?.[0], lesson, "video")} /></label>
                     <label className="admin-upload"><UploadCloud size={15} /> Audio<input type="file" accept="audio/*" disabled={saving} onChange={(e) => void uploadMedia(e.target.files?.[0], lesson, "audio")} /></label>
                     {lesson.status !== "PUBLISHED" && <div className="admin-publish">
-                      {lesson.sensitivity !== "GENERAL" && <div className="admin-review-fields">
+                      {(lesson.sensitivity !== "GENERAL" || lesson.requiresExpertReview) && <div className="admin-review-fields">
                          <label>Nom de la personne ayant relu<input type="text" maxLength={120} value={(reviewDetails[lesson.id] ?? { name: "", qualification: "", notes: "" }).name} onChange={(e) => setReviewDetails((value) => ({ ...value, [lesson.id]: { ...(value[lesson.id] ?? { name: "", qualification: "", notes: "" }), name: e.target.value } }))} placeholder="Nom et prénom" /></label>
                          <label>Qualification professionnelle<input type="text" maxLength={160} value={(reviewDetails[lesson.id] ?? { name: "", qualification: "", notes: "" }).qualification} onChange={(e) => setReviewDetails((value) => ({ ...value, [lesson.id]: { ...(value[lesson.id] ?? { name: "", qualification: "", notes: "" }), qualification: e.target.value } }))} placeholder="Ex. sage-femme diplômée d’État" /></label>
                          <label>Notes de revue (facultatif)<textarea rows={2} maxLength={2000} value={(reviewDetails[lesson.id] ?? { name: "", qualification: "", notes: "" }).notes} onChange={(e) => setReviewDetails((value) => ({ ...value, [lesson.id]: { ...(value[lesson.id] ?? { name: "", qualification: "", notes: "" }), notes: e.target.value } }))} placeholder="Points vérifiés, réserves, date de prochaine révision…" /></label>
                          <label><input type="checkbox" checked={!!reviewChecks[lesson.id]} onChange={(e) => setReviewChecks((value) => ({ ...value, [lesson.id]: e.target.checked }))} /> Je confirme que cette personne a réellement relu et validé le contenu</label>
                        </div>}
-                      <button onClick={() => void publishLesson(lesson)} disabled={saving || (lesson.sensitivity !== "GENERAL" && (!reviewChecks[lesson.id] || !(reviewDetails[lesson.id]?.name ?? "").trim() || !(reviewDetails[lesson.id]?.qualification ?? "").trim()))}>Publier</button>
+                      <button onClick={() => void publishLesson(lesson)} disabled={saving || ((lesson.sensitivity !== "GENERAL" || lesson.requiresExpertReview) && (!reviewChecks[lesson.id] || !(reviewDetails[lesson.id]?.name ?? "").trim() || !(reviewDetails[lesson.id]?.qualification ?? "").trim()))}>Publier</button>
                     </div>}
                   </div>
                 </article>)}
