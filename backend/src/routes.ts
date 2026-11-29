@@ -24,7 +24,7 @@ router.get("/universes", async (_request, response, next) => {
             title: true,
             summary: true,
             estimatedDays: true,
-            _count: { select: { lessons: true } },
+            _count: { select: { lessons: { where: { lesson: { status: "PUBLISHED", sensitivity: "GENERAL" } } } } },
           },
         },
       },
