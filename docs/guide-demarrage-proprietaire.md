@@ -78,7 +78,21 @@ Vérifier :
 - espace membre : http://localhost:3000/espace
 - santé de l'API : http://localhost:4000/api/health
 
-Créer un compte de test avec une adresse e-mail que tu contrôles, confirmer l'adresse, puis tester la connexion et la déconnexion.\n\n### Activer ton accès administratrice\n1. Créer et confirmer ton propre compte Éclora.\n2. Ajouter temporairement la clé Supabase `service_role` dans `backend/.env` sous `SUPABASE_SERVICE_ROLE_KEY`. Cette clé est extrêmement sensible : ne jamais la mettre dans le frontend, dans GitHub ou dans une capture d'écran.\n3. Depuis la racine, exécuter :\n\n```bash\npnpm --filter @eclora/api admin:promote -- ton-adresse@example.com\n```\n\n4. Supprimer ensuite la valeur `SUPABASE_SERVICE_ROLE_KEY` de `backend/.env`.\n5. Se déconnecter puis se reconnecter. L'administration est accessible à `/administration`.\n\nCe script attribue le rôle admin dans les métadonnées serveur Supabase. Ne jamais attribuer ce rôle à un compte membre ordinaire.
+Créer un compte de test avec une adresse e-mail que tu contrôles, confirmer l'adresse, puis tester la connexion et la déconnexion.
+
+### Activer ton accès administratrice
+1. Créer et confirmer ton propre compte Éclora.
+2. Ajouter temporairement la clé Supabase `service_role` dans `backend/.env` sous `SUPABASE_SERVICE_ROLE_KEY`. Cette clé est extrêmement sensible : ne jamais la mettre dans le frontend, dans GitHub ou dans une capture d'écran.
+3. Depuis la racine, exécuter :
+
+```bash
+pnpm --filter @eclora/api admin:promote -- ton-adresse@example.com
+```
+
+4. Supprimer ensuite la valeur `SUPABASE_SERVICE_ROLE_KEY` de `backend/.env`.
+5. Se déconnecter puis se reconnecter. L'administration est accessible à `/administration`.
+
+Ce script attribue le rôle admin dans les métadonnées serveur Supabase. Ne jamais attribuer ce rôle à un compte membre ordinaire.
 
 ## 5. Préparer les premiers contenus dans l'administration
 
@@ -109,6 +123,6 @@ Ne téléverse aucune donnée personnelle, image privée ou information intime d
 - Tester les parcours d'inscription, de suppression de compte, d'accès aux données et de signalement.
 - Ne pas ouvrir publiquement les fonctions de journal intime ou de contenus sensibles tant que leurs règles de confidentialité et leur sécurité n'ont pas été validées.
 
-## 6. Ce qui n'est pas encore activé
+## 7. Ce qui n'est pas encore activé
 
 À ce stade, l'inscription Supabase et les premières routes API sont préparées dans le code, mais l'intégration réelle dépend de la configuration des services. Le tableau de bord éditorial de base est accessible sur `/administration` après activation du rôle administratrice. Il permet de créer les univers, parcours et leçons, de téléverser des médias sur Cloudinary et de publier des contenus après les contrôles prévus. Les contrôles d'âge, la sauvegarde sécurisée du journal, les paiements et le déploiement ne doivent pas être considérés comme opérationnels tant qu'ils n'ont pas été développés, configurés et testés. Consulter aussi `docs/securite-et-protection-mineures.md`.
