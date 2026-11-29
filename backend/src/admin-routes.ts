@@ -316,6 +316,122 @@ router.patch("/lessons/:id", async (request, response, next) => {
   } catch (error) { next(error); }
 });
 
+router.get("/quizzes", async (request, response, next) => {
+  try {
+    const lessonId = typeof request.query.lessonId === "string" ? request.query.lessonId : undefined;
+    const data = await prisma.quiz.findMany({
+      where: lessonId ? { lessonId } : {},
+      orderBy: { updatedAt: "desc" },
+      include: {
+        lesson: { select: { id: true, title: true, slug: true, universe: { select: { title: true } } } },
+        questions: {
+          orderBy: { position: "asc" },
+          include: { options: { orderBy: { position: "asc" }, select: { id: true, label: true, isCorrect: true, feedback: true, position: true } } },
+        },
+      },
+    });
+    response.json({ data });
+  } catch (error) { next(error); }
+});
+
+router.put("/lessons/:lessonId/quiz", async (request, response, next) => {
+  try {
+    const lessonId = request.params.lessonId;
+    const body = request.body ?? {};
+    if (!requiredText(body.title, 140) || !Array.isArray(body.questions) || body.questions.length < 1 || body.questions.length > 20) {
+      response.status(400).json({ error: "Un titre et entre 1 et 20 questions sont requis." });
+      return;
+    }
+    const questions = body.questions as unknown[];
+    for (const [index, item] of questions.entries()) {
+      if (!item || typeof item !== "object") {
+        response.status(400).json({ error: `Question ${index + 1} invalide.` });
+        return;
+      }
+      const question = item as { prompt?: unknown; options?: unknown };
+      if (!requiredText(question.prompt, 500) || !Array.isArray(question.options) || question.options.length < 2 || question.options.length > 6) {
+        response.status(400).json({ error: `La question ${index + 1} doit avoir un énoncé et 2 à 6 réponses.` });
+        return;
+      }
+      const options = question.options as unknown[];
+      if (options.some((option) => !option || typeof option !== "object" || !requiredText((option as { label?: unknown }).label, 240))) {
+        response.status(400).json({ error: `Les réponses de la question ${index + 1} sont invalides.` });
+        return;
+      }
+      if (options.filter((option) => (option as { isCorrect?: unknown }).isCorrect === true).length !== 1) {
+        response.status(400).json({ error: `La question ${index + 1} doit avoir exactement une bonne réponse.` });
+        return;
+      }
+    }
+
+    const lesson = await prisma.lesson.findUnique({ where: { id: lessonId }, select: { id: true, sensitivity: true } });
+    if (!lesson) { response.status(404).json({ error: "Leçon introuvable." }); return; }
+    if (lesson.sensitivity !== SensitivityLevel.GENERAL) {
+      response.status(422).json({ error: "Les quiz ne peuvent être associés qu'aux leçons générales pour le moment." });
+      return;
+    }
+
+    const quiz = await prisma.quiz.upsert({
+      where: { lessonId },
+      create: {
+        lessonId,
+        title: body.title.trim(),
+        questions: {
+          create: questions.map((rawQuestion, position) => {
+            const question = rawQuestion as { prompt: string; options: { label: string; isCorrect: boolean; feedback?: string }[] };
+            return {
+              prompt: question.prompt.trim(),
+              position,
+              options: {
+                create: question.options.map((option, optionPosition) => ({
+                  label: option.label.trim(),
+                  isCorrect: option.isCorrect === true,
+                  feedback: typeof option.feedback === "string" ? option.feedback.trim().slice(0, 500) : null,
+                  position: optionPosition,
+                })),
+              },
+            };
+          }),
+        },
+      },
+      update: {
+        title: body.title.trim(),
+        questions: {
+          deleteMany: {},
+          create: questions.map((rawQuestion, position) => {
+            const question = rawQuestion as { prompt: string; options: { label: string; isCorrect: boolean; feedback?: string }[] };
+            return {
+              prompt: question.prompt.trim(),
+              position,
+              options: {
+                create: question.options.map((option, optionPosition) => ({
+                  label: option.label.trim(),
+                  isCorrect: option.isCorrect === true,
+                  feedback: typeof option.feedback === "string" ? option.feedback.trim().slice(0, 500) : null,
+                  position: optionPosition,
+                })),
+              },
+            };
+          }),
+        },
+      },
+      include: {
+        questions: { orderBy: { position: "asc" }, include: { options: { orderBy: { position: "asc" } } } },
+      },
+    });
+    response.json({ data: quiz });
+  } catch (error) { next(error); }
+});
+
+router.delete("/lessons/:lessonId/quiz", async (request, response, next) => {
+  try {
+    const quiz = await prisma.quiz.findUnique({ where: { lessonId: request.params.lessonId }, select: { id: true } });
+    if (!quiz) { response.status(404).json({ error: "Quiz introuvable." }); return; }
+    await prisma.quiz.delete({ where: { id: quiz.id } });
+    response.status(204).end();
+  } catch (error) { next(error); }
+});
+
 router.get("/assets", async (request, response, next) => {
   try {
     const lessonId = typeof request.query.lessonId === "string" ? request.query.lessonId : undefined;
