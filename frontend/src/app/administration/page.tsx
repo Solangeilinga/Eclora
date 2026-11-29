@@ -255,6 +255,19 @@ export default function AdministrationPage() {
   function addQuizOption(questionIndex: number) {
     setQuizForm((value) => ({ ...value, questions: value.questions.map((question, i) => i === questionIndex && question.options.length < 6 ? { ...question, options: [...question.options, { label: "", isCorrect: false, feedback: "" }] } : question) }));
   }
+  
+  function removeQuizOption(questionIndex: number, optionIndex: number) {
+    setQuizForm((value) => ({
+      ...value,
+      questions: value.questions.map((question, i) => {
+        if (i !== questionIndex || question.options.length <= 2) return question;
+        const removedWasCorrect = question.options[optionIndex]?.isCorrect;
+        const options = question.options.filter((_, j) => j !== optionIndex);
+        if (removedWasCorrect && options[0]) options[0] = { ...options[0], isCorrect: true };
+        return { ...question, options };
+      }),
+    }));
+  }
 
   async function saveQuiz(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
