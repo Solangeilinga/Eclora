@@ -80,7 +80,7 @@ Vérifier :
 - espace membre : http://localhost:3000/espace
 - santé de l'API : http://localhost:4000/api/health
 
-Créer un compte de test avec une adresse e-mail que tu contrôles, confirmer l'adresse, puis tester la connexion et la déconnexion.
+Créer un compte de test avec une adresse e-mail que tu contrôles, confirmer l'adresse, puis tester la connexion, la déconnexion, l'export de tes données et la suppression d'un compte de test.
 
 ### Activer ton accès administratrice
 1. Créer et confirmer ton propre compte Éclora.
@@ -91,7 +91,7 @@ Créer un compte de test avec une adresse e-mail que tu contrôles, confirmer l'
 pnpm --filter @eclora/api admin:promote -- ton-adresse@example.com
 ```
 
-4. Supprimer ensuite la valeur `SUPABASE_SERVICE_ROLE_KEY` de `backend/.env`.
+4. La clé `SUPABASE_SERVICE_ROLE_KEY` est également utilisée par la route de suppression complète du compte. Si tu souhaites activer cette fonction, conserve-la uniquement dans `backend/.env` en local et dans les variables secrètes du serveur backend en production. Elle ne doit jamais être exposée au frontend. Si tu la retires, la suppression complète du compte sera désactivée et renverra une erreur de configuration.
 5. Se déconnecter puis se reconnecter. L'administration est accessible à `/administration`.
 
 Ce script attribue le rôle admin dans les métadonnées serveur Supabase. Ne jamais attribuer ce rôle à un compte membre ordinaire.
@@ -111,7 +111,7 @@ Après avoir démarré le projet, connecté Supabase et activé ton rôle admini
 
 Ne téléverse aucune donnée personnelle, image privée ou information intime d'une utilisatrice sur Cloudinary avec ce système de médias publics.
 
-Le journal est désactivé par défaut. Son chiffrement actuel est effectué côté serveur en AES-256-GCM : l'accès aux notes est limité au compte propriétaire dans l'API, mais le serveur détient la clé et peut techniquement les déchiffrer. Ce n'est pas un chiffrement de bout en bout. Ne passe pas `JOURNAL_ENABLED=true` avant revue indépendante de la sécurité, validation juridique et mise en place des règles de protection adaptées aux mineures. Ne change jamais la clé sans procédure de migration des données ; conserve une sauvegarde sécurisée de la clé.
+Le journal est désactivé par défaut. Son chiffrement actuel est effectué côté serveur en AES-256-GCM : l'accès aux notes est limité au compte propriétaire dans l'API, mais le serveur détient la clé et peut techniquement les déchiffrer. L'espace membre propose également un export JSON des données Éclora et une demande de suppression de compte ; ces fonctions doivent être testées sur un compte de test avant toute ouverture publique. Ce n'est pas un chiffrement de bout en bout. Ne passe pas `JOURNAL_ENABLED=true` avant revue indépendante de la sécurité, validation juridique et mise en place des règles de protection adaptées aux mineures. Ne change jamais la clé sans procédure de migration des données ; conserve une sauvegarde sécurisée de la clé.
 
 ## 6. Avant toute mise en ligne
 
