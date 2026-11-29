@@ -322,7 +322,7 @@ router.get("/assets", async (request, response, next) => {
     const data = await prisma.contentAsset.findMany({
       where: lessonId ? { lessonId } : {},
       orderBy: { createdAt: "desc" },
-      select: { id: true, lessonId: true, mediaType: true, publicId: true, format: true, durationSec: true, altText: true, caption: true, transcript: true, createdAt: true },
+      select: { id: true, lessonId: true, mediaType: true, publicId: true, format: true, version: true, durationSec: true, altText: true, caption: true, transcript: true, createdAt: true },
     });
     response.json({ data });
   } catch (error) { next(error); }
@@ -355,6 +355,7 @@ router.post("/assets", async (request, response, next) => {
         mediaType,
         publicId: body.publicId.trim(),
         format: typeof body.format === "string" ? body.format.slice(0, 20) : null,
+        version: Number.isInteger(body.version) && body.version > 0 ? body.version : null,
         durationSec: Number.isInteger(body.durationSec) && body.durationSec > 0 ? body.durationSec : null,
         altText: typeof body.altText === "string" ? body.altText.trim().slice(0, 240) : null,
         caption: typeof body.caption === "string" ? body.caption.trim().slice(0, 500) : null,
