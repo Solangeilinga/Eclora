@@ -274,8 +274,12 @@ router.post("/assets", async (request, response, next) => {
     };
     const mediaType = mediaMap[body.mediaType];
     if (!mediaType) { response.status(400).json({ error: "Type de média invalide." }); return; }
-    const lesson = await prisma.lesson.findUnique({ where: { id: body.lessonId }, select: { id: true } });
+    const lesson = await prisma.lesson.findUnique({ where: { id: body.lessonId }, select: { id: true, sensitivity: true } });
     if (!lesson) { response.status(404).json({ error: "Leçon introuvable." }); return; }
+    if (lesson.sensitivity !== SensitivityLevel.GENERAL) {
+      response.status(422).json({ error: "Le téléversement de médias personnels ou sensibles est désactivé tant que leur diffusion privée n'est pas implémentée." });
+      return;
+    }
 
     const data = await prisma.contentAsset.create({
       data: {
@@ -295,12 +299,26 @@ router.post("/assets", async (request, response, next) => {
 
 router.post("/media/signature", async (request, response) => {
   const mediaType = request.body?.mediaType;
+  const lessonId = request.body?.lessonId;
   const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
   const apiKey = process.env.CLOUDINARY_API_KEY;
   const apiSecret = process.env.CLOUDINARY_API_SECRET;
 
   if (!["image", "video", "audio"].includes(mediaType)) {
     response.status(400).json({ error: "Type de média invalide." });
+    return;
+  }
+  if (typeof lessonId !== "string") {
+    response.status(400).json({ error: "Leçon requise pour téléverser un média." });
+    return;
+  }
+  const lesson = await prisma.lesson.findUnique({ where: { id: lessonId }, select: { sensitivity: true } });
+  if (!lesson) {
+    response.status(404).json({ error: "Leçon introuvable." });
+    return;
+  }
+  if (lesson.sensitivity !== SensitivityLevel.GENERAL) {
+    response.status(422).json({ error: "Les médias personnels ou sensibles ne peuvent pas encore être téléversés." });
     return;
   }
   if (!cloudName || !apiKey || !apiSecret) {
