@@ -3,9 +3,11 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, BookOpen, Clock3, Flower2, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Check, Clock3, Flower2, Sparkles } from "lucide-react";
 import { apiRequest } from "@/lib/api";
 import "../../contenu.css";
+
+type MemberProgress = { completedAt: string | null; lesson: { id: string; slug: string } };
 
 type JourneyDetail = {
   id: string;
@@ -23,11 +25,17 @@ export default function JourneyDetailPage() {
   const [journey, setJourney] = useState<JourneyDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [completedLessonIds, setCompletedLessonIds] = useState<string[]>([]);
 
   useEffect(() => {
     let active = true;
     apiRequest<JourneyDetail>("/journeys/" + encodeURIComponent(params.slug))
-      .then((data) => { if (active) setJourney(data); })
+      .then(async (data) => {
+        if (!active) return;
+        setJourney(data);
+        const progress = await apiRequest<MemberProgress[]>("/me/progress");
+        if (active) setCompletedLessonIds(progress.filter((item) => item.completedAt).map((item) => item.lesson.id));
+      })
       .catch((caught) => { if (active) setError(caught instanceof Error ? caught.message : "Parcours indisponible."); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
@@ -51,7 +59,7 @@ export default function JourneyDetailPage() {
               <span className="content-step">{String(position).padStart(2, "0")}</span>
               <span className="content-lesson-copy"><strong>{lesson.title}</strong><small>{lesson.summary}</small></span>
               <span className="content-lesson-duration">{lesson.estimatedMinutes ? lesson.estimatedMinutes + " min" : lesson.contentType.toLowerCase()}</span>
-              <ArrowRight size={17} />
+              {completedLessonIds.includes(lesson.id) ? <Check size={17} className="content-completed-icon" /> : <ArrowRight size={17} />}
             </Link>)}
           </div>
           {journey.lessons.length === 0 && <p className="content-state">Les leçons de ce parcours seront bientôt disponibles.</p>}
