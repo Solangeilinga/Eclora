@@ -2,11 +2,11 @@
 
 ## Mode de test actuel
 
-Pendant la phase de test, Éclora ne filtre pas les fonctionnalités ni les contenus selon la tranche d'âge déclarée. Aucune tranche d'âge n'est demandée à l'entrée de l'espace membre. Les parcours, leçons et quiz publiés sont accessibles de la même manière à tous les comptes de test.
+Pendant la phase de test, toutes les utilisatrices disposent des mêmes fonctionnalités, quel que soit leur âge : journal personnel, parcours, leçons, quiz et suivi de progression. Aucune fonctionnalité n'est bloquée en raison de l'âge.
 
-Les champs d'âge minimum et maximum du CMS sont conservés comme indications éditoriales éventuelles ; ils ne constituent pas actuellement des règles d'accès. Les contenus restent soumis aux règles éditoriales communes : seuls les contenus publiés et de sensibilité GENERAL sont servis par les routes membres. Cette règle est liée au statut éditorial et non à l'âge.
+Une tranche d'âge déclarative est demandée pour personnaliser les contenus, exemples, parcours, leçons et quiz. Les champs d'âge minimum et maximum du CMS servent à filtrer les contenus recommandés pour chaque tranche. Les contenus restent soumis aux règles éditoriales communes : seuls les contenus publiés et de sensibilité GENERAL sont servis par les routes membres.
 
-La tranche d'âge déclarée et les règles d'accès par âge pourront être réintroduites ou adaptées avant le lancement public, après validation juridique et opérationnelle au Burkina Faso. Le mode de test ne vaut pas validation du lancement public ni conformité juridique.
+Cette personnalisation éditoriale ne constitue pas une vérification de l'âge. Les règles juridiques et opérationnelles applicables aux mineures devront être validées avant le lancement public au Burkina Faso. Le mode de test ne vaut pas validation du lancement public ni conformité juridique.
 
 ## Règles de sécurité conservées pendant les tests
 
