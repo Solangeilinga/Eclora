@@ -162,3 +162,7 @@
 .journal-prompt-card{min-width:0}
 .journal-actions>span{max-width:60%;line-height:1.5}
 @media(max-width:760px){.journal-layout{grid-template-columns:1fr}.journal-entry-list{order:2}.journal-prompt-card{order:1}}
+
+
+.settings-list button.danger-setting{color:#9b3d55}
+.settings-list button.danger-setting:hover{background:#fff1f3}
