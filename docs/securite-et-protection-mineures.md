@@ -32,7 +32,7 @@ La case de revue dans l'interface est une attestation humaine. Elle ne prouve pa
 - Onboarding par tranche d'âge et vérification adaptée au risque.
 - Règles d'accès par tranche d'âge, pays et niveau de sensibilité.
 - Information claire des mineures et, lorsque la loi l'exige, consentement parental.
-- Suppression de compte et export des données.
+- Tester la suppression complète de compte et l'export des données dans tous les scénarios, y compris les erreurs du fournisseur d'authentification et la suppression des données liées.
 - Politique de conservation et suppression des journaux.
 - Revue indépendante du modèle de chiffrement du journal, de la gestion/rotation/sauvegarde des clés et des procédures de restauration ; ne pas présenter le chiffrement serveur comme un chiffrement de bout en bout.
 - Gestion des incidents, demandes de signalement et contacts d'aide.
