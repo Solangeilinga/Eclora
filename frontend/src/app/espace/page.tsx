@@ -198,7 +198,7 @@ export default function EspacePage() {
       const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
       if (url && key) {
         const supabase = createBrowserClient(url, key);
-        await supabase.auth.signOut();
+        await supabase.auth.signOut({ scope: "local" });
       }
       window.location.href = "/";
     } catch (error) {
