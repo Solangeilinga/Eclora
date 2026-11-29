@@ -147,8 +147,8 @@ router.get("/me", requireAuth, async (request, response, next) => {
   try {
     const profile = await prisma.userProfile.upsert({
       where: { id: request.authUser!.id },
-      create: { id: request.authUser!.id },
-      update: {},
+      create: { id: request.authUser!.id, displayName: request.authUser!.displayName ?? null },
+      update: request.authUser!.displayName ? { displayName: request.authUser!.displayName } : {},
       select: { id: true, displayName: true, createdAt: true },
     });
     response.json({ data: profile });
