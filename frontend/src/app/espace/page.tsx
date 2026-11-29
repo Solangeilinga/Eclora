@@ -47,6 +47,8 @@ export default function EspacePage() {
   const [completed, setCompleted] = useState(false);
   const [notice, setNotice] = useState("");
   const [displayName, setDisplayName] = useState("toi");
+  const [profileDraft, setProfileDraft] = useState("");
+  const [profileSaving, setProfileSaving] = useState(false);
   const [catalogueTopics, setCatalogueTopics] = useState(topics);
 
   useEffect(() => {
@@ -74,7 +76,7 @@ export default function EspacePage() {
 
     apiRequest<MemberProfile>("/me")
       .then((profile) => {
-        if (isCurrent && profile.displayName) setDisplayName(profile.displayName);
+        if (isCurrent && profile.displayName) { setDisplayName(profile.displayName); setProfileDraft(profile.displayName); }
       })
       .catch(() => {
         // The member can still browse the visual preview while the API is configured.
@@ -89,6 +91,24 @@ export default function EspacePage() {
     () => catalogueTopics.filter((topic) => (topic.title + " " + topic.subtitle).toLowerCase().includes(search.toLowerCase())),
     [catalogueTopics, search],
   );
+
+  async function saveProfile() {
+    setProfileSaving(true);
+    try {
+      const profile = await apiRequest<MemberProfile>("/me", {
+        method: "PATCH",
+        body: JSON.stringify({ displayName: profileDraft }),
+      });
+      const nextName = profile.displayName || "toi";
+      setDisplayName(nextName);
+      setProfileDraft(nextName);
+      setNotice("Ton nom affiché a été mis à jour.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Impossible de mettre à jour ton profil.");
+    } finally {
+      setProfileSaving(false);
+    }
+  }
 
   function selectSection(section: Section) {
     setActive(section);
@@ -205,6 +225,14 @@ export default function EspacePage() {
           <div className="member-content inner-page">
             <p className="member-eyebrow">TON ESPACE PERSONNEL</p><h1>Mon <em>espace.</em></h1><p className="welcome-subtitle">Quelques repères pour garder ton expérience comme tu l'aimes.</p>
             <div className="profile-card"><div className="profile-avatar">S</div><div><h2>Bonjour, {displayName}</h2><p>Membre Éclora · Compte connecté</p></div><span className="preview-chip">APERÇU</span></div>
+            <div className="profile-editor">
+              <label htmlFor="profile-display-name">Mon nom affiché</label>
+              <div className="profile-editor-row">
+                <input id="profile-display-name" value={profileDraft} onChange={(event) => setProfileDraft(event.target.value)} maxLength={40} placeholder="Ton prénom ou pseudo" />
+                <button className="member-primary-button" onClick={saveProfile} disabled={profileSaving || profileDraft.trim() === displayName}>{profileSaving ? "Enregistrement..." : "Enregistrer"}</button>
+              </div>
+              <small>Tu peux utiliser un pseudo. Évite d'ajouter des informations personnelles inutiles.</small>
+            </div>
             <div className="settings-list"><button onClick={() => setNotice("La gestion du compte sera disponible après l'intégration de l'authentification.")}><UserRound size={18} /><span><strong>Informations du compte</strong><small>Nom, préférences et informations</small></span><ChevronRight size={17} /></button><button onClick={() => setNotice("Les préférences de notification seront configurables dans une prochaine étape.")}><Bell size={18} /><span><strong>Notifications</strong><small>Choisir les rappels que tu souhaites recevoir</small></span><ChevronRight size={17} /></button><button onClick={() => setNotice("Les paramètres de confidentialité détaillés seront ajoutés avant le lancement.")}><LockKeyhole size={18} /><span><strong>Confidentialité</strong><small>Comprendre et contrôler tes données</small></span><ChevronRight size={17} /></button><button onClick={() => setNotice("Le centre d'aide sera ajouté avant le lancement.")}><CircleHelp size={18} /><span><strong>Aide et informations</strong><small>Questions fréquentes et contact</small></span><ChevronRight size={17} /></button><button onClick={async () => { const url = process.env.NEXT_PUBLIC_SUPABASE_URL; const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY; if (!url || !key) { setNotice("La connexion Supabase n'est pas configurée."); return; } const supabase = createBrowserClient(url, key); await supabase.auth.signOut(); router.push("/connexion"); router.refresh(); }}><LogOut size={18} /><span><strong>Me déconnecter</strong><small>Fermer ma session Éclora</small></span><ChevronRight size={17} /></button></div>
             <div className="profile-footnote">Ton compte est géré par Supabase. Certaines fonctionnalités de cet espace sont encore en cours de construction et sont signalées comme aperçu.</div>
           </div>
