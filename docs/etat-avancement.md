@@ -24,12 +24,12 @@ Dernière mise à jour : 2026-11-29.
 
 ## En cours / incomplet
 
-- Le catalogue de l'espace membre commence à lire les univers depuis l'API, mais les parcours et leçons détaillés ne sont pas encore entièrement intégrés dans l'interface.
+- Le catalogue, les parcours détaillés et le lecteur de leçons sont connectés à l'API. L'expérience reste à tester avec des contenus réels.
 - L'espace membre contient encore des contenus de démonstration.
 - La progression est enregistrable depuis le lecteur de leçon et les étapes terminées sont affichées dans le détail d'un parcours.
-- Le profil est récupéré depuis l'API ; l'édition du profil reste à connecter dans l'interface.
+- Le profil est récupéré et le nom affiché peut être modifié depuis l'espace membre.
 - Le journal est volontairement non persistant dans la maquette. Ne pas y saisir de données intimes réelles.
-- Le téléversement signé Cloudinary est préparé côté administration ; la livraison optimisée/privée des médias et les tests de formats restent à finaliser.
+- Le téléversement signé Cloudinary et la livraison des médias publics sont préparés. Les transformations optimisées, la diffusion privée et les tests de formats restent à finaliser.
 - Le CMS couvre la création des univers, parcours et leçons, l'association des étapes et l'ajout de médias. L'édition avancée des contenus, la gestion des quiz, l'archivage et la prévisualisation restent à développer.
 - Les règles d'accès selon les tranches d'âge ne sont pas encore implémentées. En attendant, l'API publique bloque les contenus PERSONAL et SENSITIVE.
 - Les abonnements et paiements ne sont pas développés.
