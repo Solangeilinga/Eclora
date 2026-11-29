@@ -1,5 +1,5 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
-import { Router, type Request, type Response, type NextFunction } from "express";
+import { Router, type Response } from "express";
 import { requireAuth } from "./auth.js";
 import { prisma } from "./prisma.js";
 
@@ -110,7 +110,6 @@ router.get("/lessons/:slug", requireAuth, async (request, response, next) => {
         slug: routeParam(request.params.slug),
         status: "PUBLISHED",
         sensitivity: "GENERAL",
-        
         universe: { isPublished: true },
       },
       select: {
