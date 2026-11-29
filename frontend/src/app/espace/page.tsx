@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createBrowserClient } from "@supabase/ssr";
 import {
@@ -10,8 +10,11 @@ import {
   X, Bookmark, Clock3, Flame, PenLine, UserRound, Video, LogOut,
 } from "lucide-react";
 import "./espace.css";
+import { apiRequest } from "@/lib/api";
 
 type Section = "home" | "explore" | "journeys" | "journal" | "profile";
+type UniverseRecord = { id: string; slug: string; title: string; description: string; journeys: { id: string }[] };
+type MemberProfile = { id: string; displayName: string | null; createdAt: string };
 
 const navItems: { id: Section; label: string; icon: typeof Home }[] = [
   { id: "home", label: "Accueil", icon: Home },
@@ -43,10 +46,48 @@ export default function EspacePage() {
   const [saved, setSaved] = useState(false);
   const [completed, setCompleted] = useState(false);
   const [notice, setNotice] = useState("");
+  const [displayName, setDisplayName] = useState("toi");
+  const [catalogueTopics, setCatalogueTopics] = useState(topics);
+
+  useEffect(() => {
+    let isCurrent = true;
+
+    apiRequest<UniverseRecord[]>("/universes")
+      .then((universes) => {
+        if (!isCurrent || universes.length === 0) return;
+        setCatalogueTopics(
+          universes.map((universe, index) => {
+            const visual = topics[index % topics.length];
+            return {
+              title: universe.title,
+              subtitle: universe.description,
+              tone: visual.tone,
+              icon: visual.icon,
+              count: String(universe.journeys.length) + " parcours",
+            };
+          }),
+        );
+      })
+      .catch(() => {
+        // Keep the clearly labelled preview catalogue when the API is not configured.
+      });
+
+    apiRequest<MemberProfile>("/me")
+      .then((profile) => {
+        if (isCurrent && profile.displayName) setDisplayName(profile.displayName);
+      })
+      .catch(() => {
+        // The member can still browse the visual preview while the API is configured.
+      });
+
+    return () => {
+      isCurrent = false;
+    };
+  }, []);
 
   const filteredTopics = useMemo(
-    () => topics.filter((topic) => (topic.title + " " + topic.subtitle).toLowerCase().includes(search.toLowerCase())),
-    [search],
+    () => catalogueTopics.filter((topic) => (topic.title + " " + topic.subtitle).toLowerCase().includes(search.toLowerCase())),
+    [catalogueTopics, search],
   );
 
   function selectSection(section: Section) {
@@ -97,7 +138,7 @@ export default function EspacePage() {
         {active === "home" && (
           <div className="member-content">
             <div className="welcome-row">
-              <div><p className="member-eyebrow">DIMANCHE · UN NOUVEAU DÉPART</p><h1>Bonjour, <em>toi.</em></h1><p className="welcome-subtitle">Prends un instant. Tu peux avancer à ton propre rythme.</p></div>
+              <div><p className="member-eyebrow">DIMANCHE · UN NOUVEAU DÉPART</p><h1>Bonjour, <em>{displayName}.</em></h1><p className="welcome-subtitle">Prends un instant. Tu peux avancer à ton propre rythme.</p></div>
               <div className="welcome-stamp"><Flower2 size={27} /><span>Fleurir<br />à sa façon</span></div>
             </div>
 
@@ -124,7 +165,7 @@ export default function EspacePage() {
 
             <div className="member-section-title explore-heading"><div><p className="member-eyebrow">À EXPLORER</p><h2>Les univers qui t'accompagnent</h2></div><button className="subtle-link" onClick={() => selectSection("explore")}>Explorer <ArrowRight size={15} /></button></div>
             <div className="member-topic-grid">
-              {topics.map(({ title, subtitle, tone, icon: Icon, count }) => <button className={`member-topic-card ${tone}`} key={title} onClick={() => selectSection("explore")}><span className="topic-icon"><Icon size={20} /></span><span className="topic-title">{title}</span><span className="topic-subtitle">{subtitle}</span><span className="topic-count">{count} <ArrowRight size={13} /></span></button>)}
+              {catalogueTopics.map(({ title, subtitle, tone, icon: Icon, count }) => <button className={`member-topic-card ${tone}`} key={title} onClick={() => selectSection("explore")}><span className="topic-icon"><Icon size={20} /></span><span className="topic-title">{title}</span><span className="topic-subtitle">{subtitle}</span><span className="topic-count">{count} <ArrowRight size={13} /></span></button>)}
             </div>
 
             <div className="member-bottom-grid">
@@ -163,9 +204,9 @@ export default function EspacePage() {
         {active === "profile" && (
           <div className="member-content inner-page">
             <p className="member-eyebrow">TON ESPACE PERSONNEL</p><h1>Mon <em>espace.</em></h1><p className="welcome-subtitle">Quelques repères pour garder ton expérience comme tu l'aimes.</p>
-            <div className="profile-card"><div className="profile-avatar">S</div><div><h2>Bonjour, toi</h2><p>Membre Éclora · Profil de démonstration</p></div><span className="preview-chip">APERÇU</span></div>
+            <div className="profile-card"><div className="profile-avatar">S</div><div><h2>Bonjour, {displayName}</h2><p>Membre Éclora · Compte connecté</p></div><span className="preview-chip">APERÇU</span></div>
             <div className="settings-list"><button onClick={() => setNotice("La gestion du compte sera disponible après l'intégration de l'authentification.")}><UserRound size={18} /><span><strong>Informations du compte</strong><small>Nom, préférences et informations</small></span><ChevronRight size={17} /></button><button onClick={() => setNotice("Les préférences de notification seront configurables dans une prochaine étape.")}><Bell size={18} /><span><strong>Notifications</strong><small>Choisir les rappels que tu souhaites recevoir</small></span><ChevronRight size={17} /></button><button onClick={() => setNotice("Les paramètres de confidentialité détaillés seront ajoutés avant le lancement.")}><LockKeyhole size={18} /><span><strong>Confidentialité</strong><small>Comprendre et contrôler tes données</small></span><ChevronRight size={17} /></button><button onClick={() => setNotice("Le centre d'aide sera ajouté avant le lancement.")}><CircleHelp size={18} /><span><strong>Aide et informations</strong><small>Questions fréquentes et contact</small></span><ChevronRight size={17} /></button><button onClick={async () => { const url = process.env.NEXT_PUBLIC_SUPABASE_URL; const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY; if (!url || !key) { setNotice("La connexion Supabase n'est pas configurée."); return; } const supabase = createBrowserClient(url, key); await supabase.auth.signOut(); router.push("/connexion"); router.refresh(); }}><LogOut size={18} /><span><strong>Me déconnecter</strong><small>Fermer ma session Éclora</small></span><ChevronRight size={17} /></button></div>
-            <div className="profile-footnote">Cette interface est une maquette interactive. Aucun compte réel n'est créé et aucune donnée personnelle n'est transmise.</div>
+            <div className="profile-footnote">Ton compte est géré par Supabase. Certaines fonctionnalités de cet espace sont encore en cours de construction et sont signalées comme aperçu.</div>
           </div>
         )}
 
