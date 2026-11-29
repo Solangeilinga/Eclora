@@ -207,6 +207,11 @@ function journalEncryptionKey(): Buffer | null {
   return key.length === 32 ? key : null;
 }
 
+function preventJournalCaching(response: Response) {
+  response.setHeader("Cache-Control", "private, no-store, max-age=0");
+  response.setHeader("Pragma", "no-cache");
+}
+
 function journalKey(): Buffer | null {
   if (process.env.JOURNAL_ENABLED !== "true") return null;
   return journalEncryptionKey();
@@ -226,6 +231,7 @@ function decryptJournalContent(entry: { encryptedContent: string; iv: string; au
 }
 
 router.get("/me/journal", requireAuth, async (request, response, next) => {
+  preventJournalCaching(response);
   try {
     const key = journalKey();
     if (!key) { response.status(503).json({ error: "Le chiffrement du journal n’est pas configuré." }); return; }
@@ -235,6 +241,7 @@ router.get("/me/journal", requireAuth, async (request, response, next) => {
 });
 
 router.post("/me/journal", requireAuth, async (request, response, next) => {
+  preventJournalCaching(response);
   try {
     const key = journalKey(); const content = request.body?.content;
     if (!key) { response.status(503).json({ error: "Le chiffrement du journal n’est pas configuré." }); return; }
@@ -247,6 +254,7 @@ router.post("/me/journal", requireAuth, async (request, response, next) => {
 });
 
 router.patch("/me/journal/:id", requireAuth, async (request, response, next) => {
+  preventJournalCaching(response);
   try {
     const key = journalKey(); const content = request.body?.content;
     if (!key) { response.status(503).json({ error: "Le chiffrement du journal n’est pas configuré." }); return; }
@@ -259,6 +267,7 @@ router.patch("/me/journal/:id", requireAuth, async (request, response, next) => 
 });
 
 router.delete("/me/journal/:id", requireAuth, async (request, response, next) => {
+  preventJournalCaching(response);
   try {
     const result = await prisma.journalEntry.deleteMany({ where: { id: routeParam(request.params.id), userId: request.authUser!.id } });
     if (result.count === 0) { response.status(404).json({ error: "Note introuvable." }); return; }
@@ -268,6 +277,7 @@ router.delete("/me/journal/:id", requireAuth, async (request, response, next) =>
 
 // Profile and progress endpoints require a valid Supabase access token.
 router.get("/me/export", requireAuth, async (request, response, next) => {
+  preventJournalCaching(response);
   try {
     const userId = request.authUser!.id;
     const [profile, progress, journalEntries] = await Promise.all([
