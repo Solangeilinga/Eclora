@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Check, Clock3, LockKeyhole } from "lucide-react";
 import { apiRequest } from "@/lib/api";
-import "../contenu.css";
+import "../../contenu.css";
 
 type LessonDetail = {
   id: string;
