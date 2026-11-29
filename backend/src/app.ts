@@ -2,6 +2,7 @@ import cors from "cors";
 import express from "express";
 import helmet from "helmet";
 import { apiRouter } from "./routes.js";
+import { adminRouter } from "./admin-routes.js";
 
 const app = express();
 
@@ -23,6 +24,7 @@ app.get("/api/health", (_request, response) => {
   });
 });
 
+app.use("/api/v1/admin", adminRouter);
 app.use("/api/v1", apiRouter);
 
 app.use((_request, response) => {
