@@ -24,3 +24,71 @@
 @media(max-width:1050px){.member-sidebar{width:210px;flex-basis:210px}.member-topic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.member-topic-card{min-height:155px}.daily-copy{padding:27px}.member-bottom-grid{grid-template-columns:1fr}.welcome-stamp{width:78px;height:78px}}
 @media(max-width:700px){.member-sidebar{position:fixed;left:0;top:0;bottom:0;width:270px;transform:translateX(-105%);transition:transform .25s;box-shadow:none}.member-sidebar.is-open{transform:translateX(0);box-shadow:15px 0 50px #2e1e241c}.close-menu{display:grid}.menu-backdrop{display:block;position:fixed;inset:0;background:#241a1d66;border:0;z-index:15}.mobile-menu-button{display:grid;margin-right:12px}.member-topbar{height:64px;padding:0 18px}.member-topbar{justify-content:flex-start}.breadcrumb{font-size:8px;flex:1}.topbar-actions{gap:12px}.member-content{padding:35px 19px 50px}.welcome-row{align-items:flex-start}.welcome-row h1,.inner-page>h1{font-size:45px}.welcome-subtitle{font-size:11px;max-width:290px}.welcome-stamp{width:65px;height:65px;font-size:8px;flex-shrink:0}.welcome-stamp svg{width:20px}.daily-card{grid-template-columns:1fr;min-height:0}.daily-copy{padding:25px 22px 15px}.daily-copy h2{font-size:34px}.daily-art{min-height:175px}.daily-art-circle{width:150px;height:150px;top:5px;left:30%}.daily-art-plant{height:135px;left:53%}.daily-art-note{bottom:14px;right:10%}.member-section-title{margin-top:30px}.member-section-title h2{font-size:21px}.continue-card{padding:15px;gap:11px}.continue-icon{width:37px;height:37px}.continue-info h3{font-size:16px}.continue-info p{font-size:9px;line-height:1.5}.round-arrow{width:31px;height:31px}.member-topic-grid{gap:9px}.member-topic-card{padding:14px;min-height:160px}.topic-title{font-size:17px}.topic-subtitle{font-size:8px}.topic-count{font-size:7px}.member-bottom-grid{gap:9px}.mini-prompt,.privacy-card{padding:16px}.member-footer{padding:18px 20px;gap:8px;flex-wrap:wrap}.member-footer>span:last-child{display:none}.inner-page{padding-top:45px}.explore-topic-grid{grid-template-columns:1fr 1fr}.explore-topic-grid .member-topic-card{min-height:175px;padding:15px}.explore-topic-grid .topic-title{font-size:18px}.coming-content{padding:18px;align-items:flex-start}.coming-spark{display:none}.journey-item{padding:15px;gap:12px}.journey-item-icon{width:42px;height:42px}.journey-item-content h2{font-size:17px}.journey-meta{gap:10px;font-size:8px}.journal-prompt-card{padding:19px}.journal-prompt-card h2{font-size:25px}.journal-actions{align-items:flex-start;flex-direction:column}.profile-card{padding:16px}.profile-card .preview-chip{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+/* Éclora — palette officielle */
+.member-shell {
+  --m-ink: #49313F;
+  --m-muted: #806C78;
+  --m-wine: #A85C78;
+  --m-wine-dark: #754052;
+  --m-cream: #FFF5F1;
+  --m-line: #F0DCE4;
+  background: #FFF5F1;
+  color: #49313F;
+}
+.member-sidebar { background: #F8EAF0; border-right-color: #F0DCE4; }
+.member-brand { color: #49313F; }
+.member-brand span, .footer-dot { color: #A85C78; }
+.sidebar-label, .member-eyebrow { color: #A85C78; }
+.member-nav-item { color: #806C78; }
+.member-nav-item:hover { background: #F8DDE5; color: #754052; }
+.member-nav-item.active { background: #FFFBFA; color: #754052; }
+.member-nav-item.active:before { background: #EFA6B8; }
+.nav-count { background: #F8DDE5; color: #754052; }
+.sidebar-bottom { border-color: #EED8E1; }
+.sidebar-flower { border-color: #EFA6B8; color: #A85C78; }
+.sidebar-bottom p em, .welcome-row h1 em, .inner-page>h1 em { color: #A85C78; }
+.sidebar-footer { border-color: #EED8E1; color: #927C89; }
+.member-topbar { background: #FFFBFA; border-color: #F0DCE4; }
+.breadcrumb { color: #927C89; }
+.breadcrumb span { color: #EFA6B8; }
+.preview-chip { color: #A85C78; border-color: #EABFCC; }
+.avatar-button, .profile-avatar { background: #F8DDE5; color: #754052; }
+.welcome-stamp { border-color: #EABFCC; color: #A85C78; }
+.daily-card { background: #F8DDE5; }
+.daily-tag { color: #A85C78; }
+.daily-copy h2 em { color: #A85C78; }
+.daily-copy>p, .welcome-subtitle { color: #806C78; }
+.member-primary-button { background: #754052; color: #FFFBFA; }
+.member-primary-button:hover { background: #A85C78; }
+.continue-card, .mini-prompt, .profile-card, .settings-list { background: #FFFBFA; border-color: #F0DCE4; }
+.continue-icon, .prompt-icon { background: #F8DDE5; color: #A85C78; }
+.progress-track { background: #F3E5EB; }
+.progress-track span { background: #A85C78; }
+.topic-rose { background: #F8DDE5; }
+.topic-peach { background: #FCE8E7; }
+.topic-sage { background: #F0E5F5; }
+.topic-lilac { background: #EDE2F5; }
+.topic-icon { color: #A85C78; }
+.topic-title { color: #49313F; }
+.topic-subtitle, .topic-count { color: #806C78; }
+.privacy-card { background: #F0E5F5; color: #754052; }
+.privacy-card h3 { color: #49313F; }
+.privacy-card p { color: #806C78; }
+.coming-content { background: #F8DDE5; }
+.coming-icon, .journey-item-icon { background: #FFFBFA; color: #A85C78; }
+.journey-item { background: #FFFBFA; border-color: #F0DCE4; }
+.journey-item.plum { background: #F8DDE5; }
+.journey-item.peach { background: #FCE8E7; }
+.journey-item.sage { background: #F0E5F5; }
+.gentle-note, .journal-reminder { background: #F0E5F5; color: #754052; }
+.journal-prompt-card { background: #FFFBFA; border-color: #F0DCE4; }
+.journal-prompt-card textarea { border-color: #EBD5DF; background: #FFF5F1; color: #49313F; }
+.journal-prompt-card textarea:focus { outline-color: #EFA6B8; }
+.saved-message { color: #754052; }
+.settings-list button { border-color: #F0DCE4; color: #A85C78; }
+.settings-list strong { color: #49313F; }
+.member-notice { background: #F8DDE5; color: #754052; }
+.member-footer { border-color: #F0DCE4; color: #927C89; }
+.member-footer>span:first-child { color: #49313F; }
