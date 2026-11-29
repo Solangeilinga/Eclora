@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { createBrowserClient } from "@supabase/ssr";\nimport Image from "next/image";
+import { createBrowserClient } from "@supabase/ssr";
+import Image from "next/image";
 import {
   ArrowRight, Bell, BookOpen, CalendarDays, Check, ChevronRight,
   CircleHelp, Compass, Flower2, Heart, Home, LockKeyhole, Menu,
