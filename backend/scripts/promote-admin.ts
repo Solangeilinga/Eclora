@@ -10,6 +10,12 @@ if (!email || !supabaseUrl || !serviceRoleKey) {
   process.exit(1);
 }
 
+type SupabaseAdminUser = {
+  id: string;
+  email?: string;
+  app_metadata?: Record<string, unknown>;
+};
+
 const headers = {
   apikey: serviceRoleKey,
   Authorization: `Bearer ${serviceRoleKey}`,
@@ -17,7 +23,7 @@ const headers = {
 
 async function main() {
   let page = 1;
-  let matchedUser: { id: string; email?: string; app_metadata?: Record<string, unknown> } | undefined;
+  let matchedUser: SupabaseAdminUser | undefined;
 
   while (!matchedUser) {
     const response = await fetch(
@@ -28,7 +34,7 @@ async function main() {
       throw new Error(`Supabase user lookup failed (HTTP ${response.status}).`);
     }
 
-    const payload = (await response.json()) as { users?: typeof matchedUser[] };
+    const payload = (await response.json()) as { users?: SupabaseAdminUser[] };
     const users = payload.users ?? [];
     matchedUser = users.find((user) => user.email?.toLowerCase() === email);
 
