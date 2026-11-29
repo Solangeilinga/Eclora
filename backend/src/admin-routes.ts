@@ -190,7 +190,7 @@ router.post("/lessons", async (request, response, next) => {
 router.patch("/lessons/:id", async (request, response, next) => {
   try {
     const body = request.body ?? {};
-    const current = await prisma.lesson.findUnique({ where: { id: request.params.id }, select: { sensitivity: true, reviewedAt: true } });
+    const current = await prisma.lesson.findUnique({ where: { id: request.params.id }, select: { sensitivity: true, reviewedAt: true, status: true } });
     if (!current) { response.status(404).json({ error: "Leçon introuvable." }); return; }
 
     const data: Prisma.LessonUpdateInput = {};
@@ -218,15 +218,21 @@ router.patch("/lessons/:id", async (request, response, next) => {
     if (body.estimatedMinutes !== undefined) data.estimatedMinutes = Number.isInteger(body.estimatedMinutes) && body.estimatedMinutes > 0 ? body.estimatedMinutes : null;
     if (body.recommendedMinAge !== undefined) data.recommendedMinAge = Number.isInteger(body.recommendedMinAge) ? body.recommendedMinAge : null;
     if (body.recommendedMaxAge !== undefined) data.recommendedMaxAge = Number.isInteger(body.recommendedMaxAge) ? body.recommendedMaxAge : null;
+    const nextStatus = body.status ?? current.status;
+    const nextSensitivity = body.sensitivity ?? current.sensitivity;
+    const nextReviewedAt = body.reviewedAt === null
+      ? null
+      : body.reviewedAt
+        ? new Date(body.reviewedAt)
+        : current.reviewedAt;
+
     if (body.status !== undefined) {
       if (!statuses.includes(body.status)) { response.status(400).json({ error: "Statut invalide." }); return; }
-      const nextSensitivity = body.sensitivity ?? current.sensitivity;
-      const reviewedAt = body.reviewedAt ? new Date(body.reviewedAt) : current.reviewedAt;
-      if (body.status === PublicationStatus.PUBLISHED && nextSensitivity !== SensitivityLevel.GENERAL && !reviewedAt) {
-        response.status(422).json({ error: "Un contenu personnel ou sensible doit être revu avant publication." });
-        return;
-      }
       data.status = body.status as PublicationStatus;
+    }
+    if (nextStatus === PublicationStatus.PUBLISHED && nextSensitivity !== SensitivityLevel.GENERAL && !nextReviewedAt) {
+      response.status(422).json({ error: "Un contenu personnel ou sensible doit être revu avant publication." });
+      return;
     }
     if (body.reviewedAt !== undefined) {
       const reviewedAt = body.reviewedAt === null ? null : new Date(body.reviewedAt);
