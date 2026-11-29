@@ -14,7 +14,8 @@ import { apiRequest } from "@/lib/api";
 
 type Section = "home" | "explore" | "journeys" | "journal" | "profile";
 type UniverseRecord = { id: string; slug: string; title: string; description: string; journeys: { id: string }[] };
-type MemberProfile = { id: string; displayName: string | null; createdAt: string };
+type AgeBand = "TEEN_13_15" | "TEEN_16_17" | "ADULT_18_PLUS";
+type MemberProfile = { id: string; displayName: string | null; ageBand: AgeBand | null; createdAt: string };
 type JournalEntry = { id: string; content: string; createdAt: string; updatedAt: string };
 type JourneyRecord = { id: string; slug: string; title: string; summary: string; estimatedDays: number | null; universe: { slug: string; title: string }; _count: { lessons: number } };
 
@@ -53,6 +54,9 @@ export default function EspacePage() {
   const [completed, setCompleted] = useState(false);
   const [notice, setNotice] = useState("");
   const [displayName, setDisplayName] = useState("toi");
+  const [memberAgeBand, setMemberAgeBand] = useState<AgeBand | null>(null);
+  const [ageBandLoading, setAgeBandLoading] = useState(true);
+  const [ageBandSaving, setAgeBandSaving] = useState(false);
   const [profileDraft, setProfileDraft] = useState("");
   const [profileSaving, setProfileSaving] = useState(false);
   const [catalogueTopics, setCatalogueTopics] = useState(topics);
@@ -106,11 +110,14 @@ export default function EspacePage() {
 
     apiRequest<MemberProfile>("/me")
       .then((profile) => {
-        if (isCurrent && profile.displayName) { setDisplayName(profile.displayName); setProfileDraft(profile.displayName); }
+        if (!isCurrent) return;
+        setMemberAgeBand(profile.ageBand);
+        if (profile.displayName) { setDisplayName(profile.displayName); setProfileDraft(profile.displayName); }
       })
       .catch(() => {
-        // The member can still browse the visual preview while the API is configured.
-      });
+        // The profile cannot be loaded until the API and database are configured.
+      })
+      .finally(() => { if (isCurrent) setAgeBandLoading(false); });
 
     apiRequest<JournalEntry[]>("/me/journal")
       .then((entries) => { if (isCurrent) setJournalEntries(entries); })
@@ -204,6 +211,18 @@ export default function EspacePage() {
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "La suppression du compte n'a pas abouti.");
     }
+  }
+
+  async function saveAgeBand(value: AgeBand) {
+    setAgeBandSaving(true);
+    setNotice("");
+    try {
+      await apiRequest<MemberProfile>("/me", { method: "PATCH", body: JSON.stringify({ ageBand: value }) });
+      setMemberAgeBand(value);
+      window.location.reload();
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Impossible d’enregistrer ta tranche d’âge.");
+    } finally { setAgeBandSaving(false); }
   }
 
   async function saveProfile() {
@@ -369,6 +388,20 @@ export default function EspacePage() {
 
         <footer className="member-footer"><span>éclora<span className="footer-dot">.</span></span><span>Apprendre · Se connaître · Grandir</span><span>Un espace pensé avec soin.</span></footer>
       </section>
+      {!ageBandLoading && !memberAgeBand && <div className="age-onboarding-backdrop" role="dialog" aria-modal="true" aria-labelledby="age-onboarding-title">
+        <div className="age-onboarding-card">
+          <span className="member-eyebrow">TON ESPACE, À TON RYTHME</span>
+          <h1 id="age-onboarding-title">Pour t’accueillir <em>comme il faut.</em></h1>
+          <p>Indique simplement ta tranche d’âge pour adapter les contenus. Nous ne demandons pas ta date de naissance.</p>
+          <div className="age-band-options">
+            <button type="button" disabled={ageBandSaving} onClick={() => void saveAgeBand("TEEN_13_15")}><strong>13 à 15 ans</strong><span>Un espace adapté aux adolescentes</span><ArrowRight size={17}/></button>
+            <button type="button" disabled={ageBandSaving} onClick={() => void saveAgeBand("TEEN_16_17")}><strong>16 à 17 ans</strong><span>Des ressources adaptées à cette période</span><ArrowRight size={17}/></button>
+            <button type="button" disabled={ageBandSaving} onClick={() => void saveAgeBand("ADULT_18_PLUS")}><strong>18 ans et plus</strong><span>Des ressources pour les jeunes femmes adultes</span><ArrowRight size={17}/></button>
+          </div>
+          <p className="age-onboarding-note"><LockKeyhole size={14}/> Cette information est déclarative. Éclora n’accepte pas les inscriptions des moins de 13 ans. Une vérification d’âge adaptée devra être étudiée avant l’ouverture au public.</p>
+          {ageBandSaving && <p role="status">Enregistrement...</p>}
+        </div>
+      </div>}
     </main>
   );
 }
