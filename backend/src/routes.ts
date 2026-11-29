@@ -1,3 +1,4 @@
+import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import { Router } from "express";
 import { requireAuth } from "./auth.js";
 import { prisma } from "./prisma.js";
@@ -153,6 +154,67 @@ router.get("/lessons/:slug", async (request, response, next) => {
   } catch (error) {
     next(error);
   }
+});
+
+function journalKey(): Buffer | null {
+  const encoded = process.env.JOURNAL_ENCRYPTION_KEY;
+  if (!encoded) return null;
+  const key = Buffer.from(encoded, "base64");
+  return key.length === 32 ? key : null;
+}
+
+function encryptJournalContent(content: string, key: Buffer) {
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", key, iv);
+  const encrypted = Buffer.concat([cipher.update(content, "utf8"), cipher.final()]);
+  return { encryptedContent: encrypted.toString("base64"), iv: iv.toString("base64"), authTag: cipher.getAuthTag().toString("base64") };
+}
+
+function decryptJournalContent(entry: { encryptedContent: string; iv: string; authTag: string }, key: Buffer) {
+  const decipher = createDecipheriv("aes-256-gcm", key, Buffer.from(entry.iv, "base64"));
+  decipher.setAuthTag(Buffer.from(entry.authTag, "base64"));
+  return Buffer.concat([decipher.update(Buffer.from(entry.encryptedContent, "base64")), decipher.final()]).toString("utf8");
+}
+
+router.get("/me/journal", requireAuth, async (request, response, next) => {
+  try {
+    const key = journalKey();
+    if (!key) { response.status(503).json({ error: "Le chiffrement du journal n’est pas configuré." }); return; }
+    const entries = await prisma.journalEntry.findMany({ where: { userId: request.authUser!.id }, orderBy: { updatedAt: "desc" }, select: { id: true, encryptedContent: true, iv: true, authTag: true, createdAt: true, updatedAt: true } });
+    response.json({ data: entries.map((entry) => ({ id: entry.id, content: decryptJournalContent(entry, key), createdAt: entry.createdAt, updatedAt: entry.updatedAt })) });
+  } catch (error) { next(error); }
+});
+
+router.post("/me/journal", requireAuth, async (request, response, next) => {
+  try {
+    const key = journalKey(); const content = request.body?.content;
+    if (!key) { response.status(503).json({ error: "Le chiffrement du journal n’est pas configuré." }); return; }
+    if (typeof content !== "string" || !content.trim() || content.length > 10000) { response.status(400).json({ error: "La note doit contenir entre 1 et 10 000 caractères." }); return; }
+    await prisma.userProfile.upsert({ where: { id: request.authUser!.id }, create: { id: request.authUser!.id }, update: {}, select: { id: true } });
+    const encrypted = encryptJournalContent(content, key);
+    const entry = await prisma.journalEntry.create({ data: { userId: request.authUser!.id, ...encrypted }, select: { id: true, createdAt: true, updatedAt: true } });
+    response.status(201).json({ data: entry });
+  } catch (error) { next(error); }
+});
+
+router.patch("/me/journal/:id", requireAuth, async (request, response, next) => {
+  try {
+    const key = journalKey(); const content = request.body?.content;
+    if (!key) { response.status(503).json({ error: "Le chiffrement du journal n’est pas configuré." }); return; }
+    if (typeof content !== "string" || !content.trim() || content.length > 10000) { response.status(400).json({ error: "La note doit contenir entre 1 et 10 000 caractères." }); return; }
+    const encrypted = encryptJournalContent(content, key);
+    const result = await prisma.journalEntry.updateMany({ where: { id: request.params.id, userId: request.authUser!.id }, data: encrypted });
+    if (result.count === 0) { response.status(404).json({ error: "Note introuvable." }); return; }
+    response.json({ data: { id: request.params.id } });
+  } catch (error) { next(error); }
+});
+
+router.delete("/me/journal/:id", requireAuth, async (request, response, next) => {
+  try {
+    const result = await prisma.journalEntry.deleteMany({ where: { id: request.params.id, userId: request.authUser!.id } });
+    if (result.count === 0) { response.status(404).json({ error: "Note introuvable." }); return; }
+    response.status(204).end();
+  } catch (error) { next(error); }
 });
 
 // Profile and progress endpoints require a valid Supabase access token.
