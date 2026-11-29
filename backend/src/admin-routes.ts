@@ -81,7 +81,11 @@ router.get("/journeys", async (_request, response, next) => {
   try {
     const data = await prisma.journey.findMany({
       orderBy: [{ universe: { position: "asc" } }, { position: "asc" }],
-      include: { universe: { select: { id: true, title: true, slug: true } }, _count: { select: { lessons: true } } },
+      include: {
+        universe: { select: { id: true, title: true, slug: true } },
+        lessons: { orderBy: { position: "asc" }, select: { lessonId: true, position: true } },
+        _count: { select: { lessons: true } },
+      },
     });
     response.json({ data });
   } catch (error) { next(error); }
@@ -141,6 +145,54 @@ router.patch("/journeys/:id", async (request, response, next) => {
     }
     const result = await prisma.journey.update({ where: { id: request.params.id }, data });
     response.json({ data: result });
+  } catch (error) { next(error); }
+});
+
+router.put("/journeys/:id/lessons", async (request, response, next) => {
+  try {
+    const lessonIds = request.body?.lessonIds;
+    if (!Array.isArray(lessonIds) || lessonIds.length > 50 || lessonIds.some((id: unknown) => typeof id !== "string")) {
+      response.status(400).json({ error: "La liste des leçons est invalide (50 maximum)." });
+      return;
+    }
+    const uniqueIds = [...new Set(lessonIds as string[])];
+    if (uniqueIds.length !== lessonIds.length) {
+      response.status(400).json({ error: "Une même leçon ne peut pas être ajoutée deux fois." });
+      return;
+    }
+
+    const journey = await prisma.journey.findUnique({
+      where: { id: request.params.id },
+      select: { id: true, universeId: true },
+    });
+    if (!journey) {
+      response.status(404).json({ error: "Parcours introuvable." });
+      return;
+    }
+
+    const lessons = await prisma.lesson.findMany({
+      where: { id: { in: uniqueIds }, universeId: journey.universeId },
+      select: { id: true },
+    });
+    if (lessons.length !== uniqueIds.length) {
+      response.status(400).json({ error: "Toutes les leçons doivent appartenir au même univers que le parcours." });
+      return;
+    }
+
+    await prisma.$transaction(async (transaction) => {
+      await transaction.journeyLesson.deleteMany({ where: { journeyId: journey.id } });
+      if (uniqueIds.length > 0) {
+        await transaction.journeyLesson.createMany({
+          data: uniqueIds.map((lessonId, index) => ({
+            journeyId: journey.id,
+            lessonId,
+            position: index + 1,
+          })),
+        });
+      }
+    });
+
+    response.json({ data: { journeyId: journey.id, lessonIds: uniqueIds } });
   } catch (error) { next(error); }
 });
 
