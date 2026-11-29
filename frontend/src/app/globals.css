@@ -223,3 +223,4 @@ body { background: var(--cream); color: var(--ink); }
 
 .auth-age-confirm{display:flex;align-items:flex-start;gap:10px;color:#654d5c;font-size:12px;line-height:1.5}
 .auth-age-confirm input{width:16px;height:16px;flex:0 0 auto;margin:1px 0 0;accent-color:#754052}
+\n\n/* Éclora logo lockups */\n.brand-lockup,.auth-brand-lockup{display:inline-flex;align-items:center;gap:9px}.brand-lockup>img,.auth-brand-lockup>img{width:42px;height:42px;object-fit:contain}.brand-lockup>span,.auth-brand-lockup>span{font-family:'Playfair Display',serif;font-size:30px;font-weight:600;letter-spacing:-1.5px;color:#49313F}.brand-lockup .brand-dot,.auth-brand-lockup>span>span{color:#A85C78}.site-footer .brand-lockup>img{width:32px;height:32px}.site-footer .brand-lockup>span{font-size:25px}\n@media(max-width:600px){.brand-lockup{gap:6px}.brand-lockup>img,.auth-brand-lockup>img{width:36px;height:36px}.brand-lockup>span,.auth-brand-lockup>span{font-size:27px}}\n
