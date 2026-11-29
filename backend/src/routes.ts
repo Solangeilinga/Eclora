@@ -35,6 +35,27 @@ router.get("/universes", async (_request, response, next) => {
   }
 });
 
+router.get("/journeys", async (_request, response, next) => {
+  try {
+    const journeys = await prisma.journey.findMany({
+      where: { status: "PUBLISHED", universe: { isPublished: true } },
+      orderBy: [{ universe: { position: "asc" } }, { position: "asc" }],
+      select: {
+        id: true,
+        slug: true,
+        title: true,
+        summary: true,
+        estimatedDays: true,
+        universe: { select: { slug: true, title: true } },
+        _count: { select: { lessons: true } },
+      },
+    });
+    response.json({ data: journeys });
+  } catch (error) {
+    next(error);
+  }
+});
+
 router.get("/journeys/:slug", async (request, response, next) => {
   try {
     const journey = await prisma.journey.findFirst({
