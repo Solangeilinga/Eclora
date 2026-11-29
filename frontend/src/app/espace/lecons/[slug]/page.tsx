@@ -17,7 +17,7 @@ type LessonDetail = {
   contentMarkdown: string | null;
   contentType: string;
   estimatedMinutes: number | null;
-  assets: { id: string; mediaType: string; publicId: string; format: string | null; altText: string | null; caption: string | null }[];
+  assets: { id: string; mediaType: string; publicId: string; format: string | null; altText: string | null; caption: string | null; url: string | null }[];
 };
 
 function MarkdownText({ value }: { value: string }) {
@@ -80,7 +80,12 @@ export default function LessonDetailPage() {
           <p className="content-lead">{lesson.summary}</p>
           <div className="content-meta"><span><Clock3 size={15} /> {lesson.estimatedMinutes ? lesson.estimatedMinutes + " min" : "À ton rythme"}</span><span><LockKeyhole size={15} /> Ton espace personnel</span></div>
           {lesson.contentMarkdown ? <MarkdownText value={lesson.contentMarkdown} /> : <p className="content-state">Le contenu détaillé de cette leçon sera ajouté prochainement.</p>}
-          {lesson.assets.length > 0 && <div className="content-assets"><p className="content-eyebrow">RESSOURCES ASSOCIÉES</p>{lesson.assets.map((asset) => <div key={asset.id} className="content-asset-row"><strong>{asset.mediaType}</strong><span>{asset.caption || asset.altText || "Média associé"}</span></div>)}</div>}
+          {lesson.assets.length > 0 && <div className="content-assets"><p className="content-eyebrow">RESSOURCES ASSOCIÉES</p>{lesson.assets.map((asset) => <div key={asset.id} className="content-asset-row">
+            <div className="content-asset-description"><strong>{asset.mediaType}</strong><span>{asset.caption || asset.altText || "Média associé"}</span></div>
+            {asset.url && asset.mediaType === "IMAGE" && <img src={asset.url} alt={asset.altText || asset.caption || lesson.title} loading="lazy" />}
+            {asset.url && asset.mediaType === "VIDEO" && <video src={asset.url} controls preload="metadata" />}
+            {asset.url && asset.mediaType === "AUDIO" && <audio src={asset.url} controls preload="metadata" />}
+          </div>)}</div>}
           <div className="lesson-complete">
             <div><strong>Tu as terminé cette étape ?</strong><p>Tu peux l'indiquer pour suivre ton avancée.</p></div>
             <button onClick={() => void markComplete()} disabled={saving || completed}>{completed ? <><Check size={16} /> Étape terminée</> : saving ? "Enregistrement..." : "Marquer comme terminée"}</button>
