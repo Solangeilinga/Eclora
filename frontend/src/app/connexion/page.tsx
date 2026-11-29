@@ -94,7 +94,7 @@ export default function ConnexionPage() {
             {message && <p className="auth-message" role="status">{message}</p>}
             <button className="auth-submit" type="submit" disabled={loading}>{loading ? "Un instant..." : mode === "signup" ? "Créer mon compte" : "Me connecter"} <ArrowRight size={16} /></button>
           </form>
-          <p className="auth-smallprint">Éclora est actuellement en phase de test. Aucune tranche d’âge n’est demandée après connexion et les fonctionnalités ne sont pas filtrées selon l’âge. L’inscription reste réservée aux personnes déclarant avoir au moins 13 ans. Les conditions d’utilisation et la politique de confidentialité devront être publiées avant l’ouverture au public.</p>
+          <p className="auth-smallprint">Éclora est actuellement en phase de test. Après connexion, une tranche d’âge te sera demandée afin d’adapter les contenus et les quiz à ton étape de vie. Toutes les fonctionnalités, y compris le journal personnel, restent accessibles à toutes. Cette tranche d’âge est déclarative. Les conditions d’utilisation et la politique de confidentialité devront être publiées avant l’ouverture au public.</p>
         </div>
       </section>
       <footer className="auth-footer">éclora<span>.</span> · Apprendre, se connaître, grandir.</footer>
