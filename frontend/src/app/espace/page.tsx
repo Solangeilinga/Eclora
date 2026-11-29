@@ -26,9 +26,9 @@ const navItems: { id: Section; label: string; icon: typeof Home }[] = [
 ];
 
 const journeys = [
-  { title: "Apprendre à poser mes limites", category: "MES RELATIONS", duration: "7 jours", lessons: "5 étapes", progress: 40, tone: "plum", icon: Heart },
-  { title: "Faire grandir ma confiance", category: "MA CONFIANCE", duration: "10 jours", lessons: "6 étapes", progress: 0, tone: "peach", icon: Sparkles },
-  { title: "Mieux comprendre mon cycle", category: "MON CORPS, MOI", duration: "5 jours", lessons: "4 étapes", progress: 0, tone: "sage", icon: Sprout },
+  { slug: "apprendre-a-poser-mes-limites", title: "Apprendre à poser mes limites", category: "MES RELATIONS", duration: "7 jours", lessons: "5 étapes", progress: 40, tone: "plum", icon: Heart },
+  { slug: "faire-grandir-ma-confiance", title: "Faire grandir ma confiance", category: "MA CONFIANCE", duration: "10 jours", lessons: "6 étapes", progress: 0, tone: "peach", icon: Sparkles },
+  { slug: "mieux-comprendre-mon-cycle", title: "Mieux comprendre mon cycle", category: "MON CORPS, MOI", duration: "5 jours", lessons: "4 étapes", progress: 0, tone: "sage", icon: Sprout },
 ];
 
 const topics = [
@@ -83,6 +83,7 @@ export default function EspacePage() {
           items.map((item, index) => {
             const visual = journeys[index % journeys.length];
             return {
+              slug: item.slug,
               title: item.title,
               category: item.universe.title.toUpperCase(),
               duration: item.estimatedDays ? String(item.estimatedDays) + " jours" : "À ton rythme",
@@ -232,7 +233,7 @@ export default function EspacePage() {
         {active === "journeys" && (
           <div className="member-content inner-page">
             <p className="member-eyebrow">APPRENDRE, UN PAS À LA FOIS</p><h1>Mes <em>parcours.</em></h1><p className="welcome-subtitle">Des chemins guidés pour explorer un sujet et mettre tes découvertes en pratique.</p>
-            <div className="journey-list">{journeyCards.map(({ title, category, duration, lessons, progress, tone, icon: Icon }) => <article className={`journey-item ${tone}`} key={title}><div className="journey-item-icon"><Icon size={23} /></div><div className="journey-item-content"><span className="mini-category">{category}</span><h2>{title}</h2><div className="journey-meta"><span><Clock3 size={13} /> {duration}</span><span><BookOpen size={13} /> {lessons}</span></div><div className="progress-track"><span style={{ width: progress + "%" }} /></div><small>{progress ? progress + "% terminé" : "À commencer"}</small></div><button className="round-arrow" onClick={() => setNotice("Le contenu de ce parcours sera ajouté lors de la création de la bibliothèque.")} aria-label={`Ouvrir ${title}`}><ArrowRight size={19} /></button></article>)}</div>
+            <div className="journey-list">{journeyCards.map(({ slug, title, category, duration, lessons, progress, tone, icon: Icon }) => <article className={`journey-item ${tone}`} key={title}><div className="journey-item-icon"><Icon size={23} /></div><div className="journey-item-content"><span className="mini-category">{category}</span><h2>{title}</h2><div className="journey-meta"><span><Clock3 size={13} /> {duration}</span><span><BookOpen size={13} /> {lessons}</span></div><div className="progress-track"><span style={{ width: progress + "%" }} /></div><small>{progress ? progress + "% terminé" : "À commencer"}</small></div><button className="round-arrow" onClick={() => router.push("/espace/parcours/" + slug)} aria-label={`Ouvrir ${title}`}><ArrowRight size={19} /></button></article>)}</div>
             <div className="gentle-note"><Sparkles size={18} /><p>Tu n'as pas besoin de tout faire aujourd'hui. Choisis simplement ce qui te parle.</p></div>
           </div>
         )}
