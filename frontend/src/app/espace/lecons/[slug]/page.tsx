@@ -8,6 +8,8 @@ import { apiRequest } from "@/lib/api";
 import "../../contenu.css";
 
 type MemberProgress = { completedAt: string | null; lesson: { id: string } };
+type LessonQuiz = { id: string; title: string; questions: { id: string; prompt: string; options: { id: string; label: string }[] }[] };
+type QuizFeedback = { isCorrect: boolean; feedback: string | null };
 
 type LessonDetail = {
   id: string;
@@ -38,6 +40,10 @@ export default function LessonDetailPage() {
   const [error, setError] = useState("");
   const [completed, setCompleted] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [quiz, setQuiz] = useState<LessonQuiz | null>(null);
+  const [quizAnswers, setQuizAnswers] = useState<Record<string, string>>({});
+  const [quizFeedback, setQuizFeedback] = useState<Record<string, QuizFeedback>>({});
+  const [quizSubmitting, setQuizSubmitting] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -45,6 +51,8 @@ export default function LessonDetailPage() {
       .then(async (data) => {
         if (!active) return;
         setLesson(data);
+        const quizData = await apiRequest<LessonQuiz>("/lessons/" + encodeURIComponent(params.slug) + "/quiz").catch(() => null);
+        if (active && quizData) setQuiz(quizData);
         await apiRequest("/me");
         const progress = await apiRequest<MemberProgress[]>("/me/progress");
         if (active && progress.some((item) => item.lesson.id === data.id && item.completedAt)) setCompleted(true);
@@ -54,6 +62,22 @@ export default function LessonDetailPage() {
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [params.slug]);
+
+  async function submitQuizAnswer(questionId: string) {
+    if (!lesson || !quizAnswers[questionId]) return;
+    setQuizSubmitting(questionId);
+    try {
+      const result = await apiRequest<QuizFeedback>("/lessons/" + encodeURIComponent(lesson.slug) + "/quiz/answer", {
+        method: "POST",
+        body: JSON.stringify({ questionId, optionId: quizAnswers[questionId] }),
+      });
+      setQuizFeedback((value) => ({ ...value, [questionId]: result }));
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Impossible de vérifier cette réponse.");
+    } finally {
+      setQuizSubmitting(null);
+    }
+  }
 
   async function markComplete() {
     if (!lesson) return;
