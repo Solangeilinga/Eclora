@@ -237,6 +237,14 @@ router.post("/lessons", async (request, response, next) => {
       response.status(400).json({ error: "Niveau de sensibilité invalide." });
       return;
     }
+    const minAge = body.recommendedMinAge == null ? null : body.recommendedMinAge;
+    const maxAge = body.recommendedMaxAge == null ? null : body.recommendedMaxAge;
+    if ((minAge !== null && (!Number.isInteger(minAge) || minAge < 13 || minAge > 120)) ||
+        (maxAge !== null && (!Number.isInteger(maxAge) || maxAge < 13 || maxAge > 120)) ||
+        (minAge !== null && maxAge !== null && minAge > maxAge)) {
+      response.status(400).json({ error: "La tranche d'âge recommandée est invalide." });
+      return;
+    }
     const data = await prisma.lesson.create({
       data: {
         slug: body.slug,
@@ -247,8 +255,8 @@ router.post("/lessons", async (request, response, next) => {
         contentType: (body.contentType as ContentType) ?? ContentType.ARTICLE,
         sensitivity: (body.sensitivity as SensitivityLevel) ?? SensitivityLevel.GENERAL,
         estimatedMinutes: Number.isInteger(body.estimatedMinutes) && body.estimatedMinutes > 0 ? body.estimatedMinutes : null,
-        recommendedMinAge: Number.isInteger(body.recommendedMinAge) ? body.recommendedMinAge : null,
-        recommendedMaxAge: Number.isInteger(body.recommendedMaxAge) ? body.recommendedMaxAge : null,
+        recommendedMinAge: minAge,
+        recommendedMaxAge: maxAge,
       },
     });
     response.status(201).json({ data });
@@ -258,7 +266,7 @@ router.post("/lessons", async (request, response, next) => {
 router.patch("/lessons/:id", async (request, response, next) => {
   try {
     const body = request.body ?? {};
-    const current = await prisma.lesson.findUnique({ where: { id: routeParam(request.params.id) }, select: { sensitivity: true, reviewedAt: true, status: true, _count: { select: { assets: true } } } });
+    const current = await prisma.lesson.findUnique({ where: { id: routeParam(request.params.id) }, select: { sensitivity: true, reviewedAt: true, status: true, recommendedMinAge: true, recommendedMaxAge: true, _count: { select: { assets: true } } } });
     if (!current) { response.status(404).json({ error: "Leçon introuvable." }); return; }
 
     const data: Prisma.LessonUpdateInput = {};
@@ -288,8 +296,16 @@ router.patch("/lessons/:id", async (request, response, next) => {
       data.sensitivity = body.sensitivity as SensitivityLevel;
     }
     if (body.estimatedMinutes !== undefined) data.estimatedMinutes = Number.isInteger(body.estimatedMinutes) && body.estimatedMinutes > 0 ? body.estimatedMinutes : null;
-    if (body.recommendedMinAge !== undefined) data.recommendedMinAge = Number.isInteger(body.recommendedMinAge) ? body.recommendedMinAge : null;
-    if (body.recommendedMaxAge !== undefined) data.recommendedMaxAge = Number.isInteger(body.recommendedMaxAge) ? body.recommendedMaxAge : null;
+    const nextMinAge = body.recommendedMinAge === undefined ? current.recommendedMinAge : body.recommendedMinAge;
+    const nextMaxAge = body.recommendedMaxAge === undefined ? current.recommendedMaxAge : body.recommendedMaxAge;
+    if ((nextMinAge !== null && (!Number.isInteger(nextMinAge) || nextMinAge < 13 || nextMinAge > 120)) ||
+        (nextMaxAge !== null && (!Number.isInteger(nextMaxAge) || nextMaxAge < 13 || nextMaxAge > 120)) ||
+        (nextMinAge !== null && nextMaxAge !== null && nextMinAge > nextMaxAge)) {
+      response.status(400).json({ error: "La tranche d'âge recommandée est invalide." });
+      return;
+    }
+    if (body.recommendedMinAge !== undefined) data.recommendedMinAge = nextMinAge;
+    if (body.recommendedMaxAge !== undefined) data.recommendedMaxAge = nextMaxAge;
     const nextStatus = body.status ?? current.status;
     const nextSensitivity = body.sensitivity ?? current.sensitivity;
     const nextReviewedAt = body.reviewedAt === null
