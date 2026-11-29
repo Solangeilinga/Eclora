@@ -321,7 +321,7 @@ router.post("/progress/lessons/:lessonId/start", requireAuth, async (request, re
 router.post("/progress/lessons/:lessonId/complete", requireAuth, async (request, response, next) => {
   try {
     const lesson = await prisma.lesson.findFirst({
-      where: { id: request.params.lessonId, status: "PUBLISHED", universe: { isPublished: true } },
+      where: { id: request.params.lessonId, status: "PUBLISHED", sensitivity: "GENERAL", universe: { isPublished: true } },
       select: { id: true },
     });
     if (!lesson) {
