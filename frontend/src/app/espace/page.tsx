@@ -51,7 +51,7 @@ export default function EspacePage() {
   const [profileDraft, setProfileDraft] = useState("");
   const [profileSaving, setProfileSaving] = useState(false);
   const [catalogueTopics, setCatalogueTopics] = useState(topics);
-  const [journeyCards, setJourneyCards] = useState(journeys);
+  const [journeyCards, setJourneyCards] = useState<typeof journeys>([]);
 
   useEffect(() => {
     let isCurrent = true;
@@ -78,7 +78,7 @@ export default function EspacePage() {
 
     apiRequest<JourneyRecord[]>("/journeys")
       .then((items) => {
-        if (!isCurrent || items.length === 0) return;
+        if (!isCurrent) return;
         setJourneyCards(
           items.map((item, index) => {
             const visual = journeys[index % journeys.length];
@@ -202,11 +202,18 @@ export default function EspacePage() {
             </div>
 
             <div className="member-section-title"><div><p className="member-eyebrow">REPRENDRE EN DOUCEUR</p><h2>Ton parcours en cours</h2></div><button className="subtle-link" onClick={() => selectSection("journeys")}>Voir tout <ArrowRight size={15} /></button></div>
-            <article className="continue-card">
-              <div className="continue-icon"><Heart size={22} /></div>
-              <div className="continue-info"><span className="mini-category">MES RELATIONS</span><h3>Apprendre à poser mes limites</h3><p>Étape 2 · Identifier ce qui est important pour moi</p><div className="progress-track"><span style={{ width: "40%" }} /></div><small>2 étapes sur 5 · 40 %</small></div>
-              <button className="round-arrow" onClick={() => selectSection("journeys")} aria-label="Continuer le parcours"><ArrowRight size={19} /></button>
-            </article>
+            {journeyCards.length > 0 ? (
+              <article className="continue-card">
+                <div className="continue-icon"><BookOpen size={22} /></div>
+                <div className="continue-info"><span className="mini-category">{journeyCards[0].category}</span><h3>{journeyCards[0].title}</h3><p>{journeyCards[0].lessons} · {journeyCards[0].duration}</p><div className="progress-track"><span style={{ width: "0%" }} /></div><small>À commencer</small></div>
+                <button className="round-arrow" onClick={() => router.push("/espace/parcours/" + journeyCards[0].slug)} aria-label="Ouvrir le parcours"><ArrowRight size={19} /></button>
+              </article>
+            ) : (
+              <article className="continue-card">
+                <div className="continue-icon"><BookOpen size={22} /></div>
+                <div className="continue-info"><span className="mini-category">BIENTÔT</span><h3>Tes parcours apparaîtront ici</h3><p>Les premiers parcours seront disponibles dès que leur contenu sera publié.</p></div>
+              </article>
+            )}
 
             <div className="member-section-title explore-heading"><div><p className="member-eyebrow">À EXPLORER</p><h2>Les univers qui t'accompagnent</h2></div><button className="subtle-link" onClick={() => selectSection("explore")}>Explorer <ArrowRight size={15} /></button></div>
             <div className="member-topic-grid">
