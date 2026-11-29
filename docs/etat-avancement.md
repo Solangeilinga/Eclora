@@ -17,6 +17,7 @@ Dernière mise à jour : 2026-11-29.
 - API protégée du profil et de la progression des leçons.
 - API de lecture de quiz qui ne renvoie pas les réponses correctes.
 - API protégée de validation d'une réponse à un quiz.
+- Pages de détail d'un parcours et d'une leçon, avec suivi de progression et restauration des étapes terminées.
 - Client frontend pour appeler l'API avec le jeton Supabase.
 - Documentation de démarrage propriétaire.
 
@@ -33,6 +34,7 @@ Dernière mise à jour : 2026-11-29.
 - Les abonnements et paiements ne sont pas développés.
 - Les pages légales ne sont pas rédigées.
 - Les migrations et les tests réels n'ont pas été exécutés avec un projet Supabase configuré.
+- Un workflow GitHub Actions de typecheck et build est ajouté ; son résultat n'a pas encore été vérifié dans cette session.
 - Aucun déploiement de production n'est confirmé.
 
 ## Critère de lancement
