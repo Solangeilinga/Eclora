@@ -55,3 +55,6 @@
 .admin-review-fields input[type="text"],.admin-review-fields textarea{width:100%;border:1px solid #e6d8df;border-radius:7px;padding:8px;background:#fff;color:#49313F;font:400 11px "DM Sans",sans-serif}
 .admin-review-fields label:has(input[type="checkbox"]){display:flex;align-items:flex-start;gap:7px;font-weight:500;line-height:1.5}
 .admin-review-fields input[type="checkbox"]{accent-color:#754052;margin-top:2px}
+
+.admin-review-toggle{display:flex!important;grid-template-columns:none!important;align-items:flex-start;gap:8px!important;padding:10px;border:1px solid #eadde3;border-radius:8px;background:#fffafc;line-height:1.5}
+.admin-review-toggle input{width:auto;flex:0 0 auto;accent-color:#754052;margin-top:2px}
