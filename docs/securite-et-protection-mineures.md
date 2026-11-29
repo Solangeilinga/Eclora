@@ -11,11 +11,13 @@
 - Faire relire les contenus de santé, de sexualité, de consentement et de sécurité par des professionnelles compétentes.
 - Prévoir des règles distinctes pour les mineures et les adultes, après analyse juridique des pays ciblés.
 
-## Blocage de publication actuellement appliqué
+## Contrôle par tranche d'âge actuellement implémenté
 
-Tant que le système de tranches d'âge et ses contrôles d'accès ne sont pas implémentés, l'API publique ne sert que les leçons dont le niveau de sensibilité est GENERAL. Les leçons PERSONAL et SENSITIVE restent inaccessibles par les routes publiques, même si elles sont marquées comme publiées.
+Le profil conserve uniquement une tranche déclarée (`13–15`, `16–17` ou `18+`), sans date de naissance complète. Les routes de catalogue, de parcours, de leçons, de quiz et de progression exigent une session authentifiée et une tranche d'âge renseignée. Les leçons et parcours peuvent définir un âge minimum et maximum conseillé ; l'API ne délivre le contenu que si toute la tranche du membre est incluse dans la plage autorisée. Les contenus PERSONAL et SENSITIVE restent bloqués dans les routes membres actuelles.
 
-Les quiz associés suivent la même restriction.
+Ce mécanisme est un filtre de contenu fondé sur une déclaration, pas une vérification d'âge. Il ne permet pas de prouver l'âge réel ni de satisfaire à lui seul les obligations légales. Ne pas ouvrir le service aux mineures avant une analyse juridique et une méthode de vérification/assurance d'âge proportionnée au risque et aux pays ciblés.
+
+Les quiz associés suivent les mêmes restrictions.
 
 ## Workflow éditorial de l'administration
 
@@ -29,8 +31,8 @@ La case de revue dans l'interface est une attestation humaine. Elle ne prouve pa
 
 ## À développer avant l'ouverture publique
 
-- Onboarding par tranche d'âge et vérification adaptée au risque.
-- Règles d'accès par tranche d'âge, pays et niveau de sensibilité.
+- Vérification/assurance d'âge adaptée au risque et aux pays ciblés ; la tranche déclarée actuellement collectée ne suffit pas.
+- Règles d'accès par pays, consentement parental lorsque requis et niveau de sensibilité.
 - Information claire des mineures et, lorsque la loi l'exige, consentement parental.
 - Tester la suppression complète de compte et l'export des données dans tous les scénarios, y compris les erreurs du fournisseur d'authentification et la suppression des données liées.
 - Politique de conservation et suppression des journaux.
