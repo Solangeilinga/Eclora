@@ -44,6 +44,8 @@ Créer `backend/.env` à partir de `backend/.env.example` et renseigner :
 - `CLOUDINARY_CLOUD_NAME`
 - `CLOUDINARY_API_KEY`
 - `CLOUDINARY_API_SECRET`
+- `JOURNAL_ENABLED=false` (laisser désactivé tant que les validations de sécurité et de protection des mineures ne sont pas terminées)
+- `JOURNAL_ENCRYPTION_KEY` (clé aléatoire de 32 octets encodée en Base64 ; générer avec `openssl rand -base64 32`, garder hors Git et sauvegarder dans un gestionnaire de secrets sécurisé)
 
 Le secret JWT historique n'est à renseigner que si le projet Supabase utilise encore la signature HS256 et que le backend en a besoin. Ne pas inventer cette valeur.
 
@@ -105,9 +107,11 @@ Après avoir démarré le projet, connecté Supabase et activé ton rôle admini
 5. Créer un parcours dans le même univers.
 6. Dans la liste des parcours, ouvrir « Associer les leçons » et sélectionner les étapes dans l'ordre souhaité.
 7. Publier d'abord les leçons générales, puis publier le parcours. Un parcours ne peut pas être publié sans au moins une leçon générale publiée.
-8. Les contenus PERSONAL et SENSITIVE restent bloqués dans l'API publique tant que les contrôles d'âge et la diffusion privée ne sont pas implémentés.
+8. Les contenus PERSONAL et SENSITIVE restent bloqués dans l'API publique tant que les contrôles d'âge et la diffusion privée ne sont pas implémentés. Le CMS permet aussi de créer et modifier les quiz des leçons générales ; les bonnes réponses ne sont jamais envoyées par l'API de lecture.
 
 Ne téléverse aucune donnée personnelle, image privée ou information intime d'une utilisatrice sur Cloudinary avec ce système de médias publics.
+
+Le journal est désactivé par défaut. Son chiffrement actuel est effectué côté serveur en AES-256-GCM : l'accès aux notes est limité au compte propriétaire dans l'API, mais le serveur détient la clé et peut techniquement les déchiffrer. Ce n'est pas un chiffrement de bout en bout. Ne passe pas `JOURNAL_ENABLED=true` avant revue indépendante de la sécurité, validation juridique et mise en place des règles de protection adaptées aux mineures. Ne change jamais la clé sans procédure de migration des données ; conserve une sauvegarde sécurisée de la clé.
 
 ## 6. Avant toute mise en ligne
 
@@ -125,4 +129,4 @@ Ne téléverse aucune donnée personnelle, image privée ou information intime d
 
 ## 7. Ce qui n'est pas encore activé
 
-À ce stade, l'inscription Supabase et les premières routes API sont préparées dans le code, mais l'intégration réelle dépend de la configuration des services. Le tableau de bord éditorial de base est accessible sur `/administration` après activation du rôle administratrice. Il permet de créer les univers, parcours et leçons, de téléverser des médias sur Cloudinary et de publier des contenus après les contrôles prévus. Les contrôles d'âge, la sauvegarde sécurisée du journal, les paiements et le déploiement ne doivent pas être considérés comme opérationnels tant qu'ils n'ont pas été développés, configurés et testés. Consulter aussi `docs/securite-et-protection-mineures.md`.
+À ce stade, l'inscription Supabase et les premières routes API sont préparées dans le code, mais l'intégration réelle dépend de la configuration des services. Le tableau de bord éditorial de base est accessible sur `/administration` après activation du rôle administratrice. Il permet de créer les univers, parcours et leçons, de téléverser des médias sur Cloudinary et de publier des contenus après les contrôles prévus. Les contrôles d'âge, la revue indépendante du chiffrement et la mise en service du journal, les paiements et le déploiement ne doivent pas être considérés comme opérationnels tant qu'ils n'ont pas été développés, configurés et testés. Consulter aussi `docs/securite-et-protection-mineures.md`.
