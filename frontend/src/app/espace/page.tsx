@@ -7,7 +7,7 @@ import {
   ArrowRight, Bell, BookOpen, CalendarDays, Check, ChevronRight,
   CircleHelp, Compass, Flower2, Heart, Home, LockKeyhole, Menu,
   MoreHorizontal, Play, Plus, Search, Settings, Sparkles, Sprout,
-  X, Bookmark, Clock3, Flame, PenLine, UserRound, Video, LogOut,
+  X, Bookmark, Clock3, Flame, PenLine, UserRound, Video, LogOut, Download, Trash2,
 } from "lucide-react";
 import "./espace.css";
 import { apiRequest } from "@/lib/api";
@@ -173,6 +173,39 @@ export default function EspacePage() {
     setSaved(false);
   }
 
+  async function exportMyData() {
+    try {
+      const data = await apiRequest("/me/export");
+      const file = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(file);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "eclora-mes-donnees.json";
+      link.click();
+      URL.revokeObjectURL(url);
+      setNotice("Ton export de données a été préparé.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Impossible d'exporter tes données.");
+    }
+  }
+
+  async function deleteMyAccount() {
+    const confirmation = window.prompt("Pour confirmer la suppression définitive, écris SUPPRIMER.");
+    if (confirmation !== "SUPPRIMER") return;
+    try {
+      await apiRequest("/me/account", { method: "DELETE" });
+      const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+      const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+      if (url && key) {
+        const supabase = createBrowserClient(url, key);
+        await supabase.auth.signOut();
+      }
+      window.location.href = "/";
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "La suppression du compte n'a pas abouti.");
+    }
+  }
+
   async function saveProfile() {
     setProfileSaving(true);
     try {
@@ -329,7 +362,7 @@ export default function EspacePage() {
               </div>
               <small>Tu peux utiliser un pseudo. Évite d'ajouter des informations personnelles inutiles.</small>
             </div>
-            <div className="settings-list"><button onClick={() => setNotice("La gestion du compte sera disponible après l'intégration de l'authentification.")}><UserRound size={18} /><span><strong>Informations du compte</strong><small>Nom, préférences et informations</small></span><ChevronRight size={17} /></button><button onClick={() => setNotice("Les préférences de notification seront configurables dans une prochaine étape.")}><Bell size={18} /><span><strong>Notifications</strong><small>Choisir les rappels que tu souhaites recevoir</small></span><ChevronRight size={17} /></button><button onClick={() => setNotice("Les paramètres de confidentialité détaillés seront ajoutés avant le lancement.")}><LockKeyhole size={18} /><span><strong>Confidentialité</strong><small>Comprendre et contrôler tes données</small></span><ChevronRight size={17} /></button><button onClick={() => setNotice("Le centre d'aide sera ajouté avant le lancement.")}><CircleHelp size={18} /><span><strong>Aide et informations</strong><small>Questions fréquentes et contact</small></span><ChevronRight size={17} /></button><button onClick={async () => { const url = process.env.NEXT_PUBLIC_SUPABASE_URL; const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY; if (!url || !key) { setNotice("La connexion Supabase n'est pas configurée."); return; } const supabase = createBrowserClient(url, key); await supabase.auth.signOut(); router.push("/connexion"); router.refresh(); }}><LogOut size={18} /><span><strong>Me déconnecter</strong><small>Fermer ma session Éclora</small></span><ChevronRight size={17} /></button></div>
+            <div className="settings-list"><button onClick={() => setNotice("La gestion du compte sera disponible après l'intégration de l'authentification.")}><UserRound size={18} /><span><strong>Informations du compte</strong><small>Nom, préférences et informations</small></span><ChevronRight size={17} /></button><button onClick={() => setNotice("Les préférences de notification seront configurables dans une prochaine étape.")}><Bell size={18} /><span><strong>Notifications</strong><small>Choisir les rappels que tu souhaites recevoir</small></span><ChevronRight size={17} /></button><button onClick={() => setNotice("Les paramètres de confidentialité détaillés seront ajoutés avant le lancement.")}><LockKeyhole size={18} /><span><strong>Confidentialité</strong><small>Comprendre et contrôler tes données</small></span><ChevronRight size={17} /></button><button onClick={() => setNotice("Le centre d'aide sera ajouté avant le lancement.")}><CircleHelp size={18} /><span><strong>Aide et informations</strong><small>Questions fréquentes et contact</small></span><ChevronRight size={17} /></button><button onClick={() => void exportMyData()}><Download size={18} /><span><strong>Télécharger mes données</strong><small>Obtenir une copie de tes informations Éclora</small></span><ChevronRight size={17} /></button><button className="danger-setting" onClick={() => void deleteMyAccount()}><Trash2 size={18} /><span><strong>Supprimer mon compte</strong><small>Supprimer ton compte et tes données Éclora</small></span><ChevronRight size={17} /></button><button onClick={async () => { const url = process.env.NEXT_PUBLIC_SUPABASE_URL; const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY; if (!url || !key) { setNotice("La connexion Supabase n'est pas configurée."); return; } const supabase = createBrowserClient(url, key); await supabase.auth.signOut(); router.push("/connexion"); router.refresh(); }}><LogOut size={18} /><span><strong>Me déconnecter</strong><small>Fermer ma session Éclora</small></span><ChevronRight size={17} /></button></div>
             <div className="profile-footnote">Ton compte est géré par Supabase. Certaines fonctionnalités de cet espace sont encore en cours de construction et sont signalées comme aperçu.</div>
           </div>
         )}
