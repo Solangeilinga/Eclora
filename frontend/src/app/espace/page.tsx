@@ -15,6 +15,7 @@ import { apiRequest } from "@/lib/api";
 type Section = "home" | "explore" | "journeys" | "journal" | "profile";
 type UniverseRecord = { id: string; slug: string; title: string; description: string; journeys: { id: string }[] };
 type MemberProfile = { id: string; displayName: string | null; createdAt: string };
+type JournalEntry = { id: string; content: string; createdAt: string; updatedAt: string };
 type JourneyRecord = { id: string; slug: string; title: string; summary: string; estimatedDays: number | null; universe: { slug: string; title: string }; _count: { lessons: number } };
 
 const navItems: { id: Section; label: string; icon: typeof Home }[] = [
@@ -45,6 +46,10 @@ export default function EspacePage() {
   const [search, setSearch] = useState("");
   const [note, setNote] = useState("");
   const [saved, setSaved] = useState(false);
+  const [journalEntries, setJournalEntries] = useState<JournalEntry[]>([]);
+  const [journalLoading, setJournalLoading] = useState(true);
+  const [journalSaving, setJournalSaving] = useState(false);
+  const [selectedEntryId, setSelectedEntryId] = useState<string | null>(null);
   const [completed, setCompleted] = useState(false);
   const [notice, setNotice] = useState("");
   const [displayName, setDisplayName] = useState("toi");
@@ -107,6 +112,11 @@ export default function EspacePage() {
         // The member can still browse the visual preview while the API is configured.
       });
 
+    apiRequest<JournalEntry[]>("/me/journal")
+      .then((entries) => { if (isCurrent) setJournalEntries(entries); })
+      .catch((error) => { if (isCurrent && error instanceof Error) setNotice(error.message); })
+      .finally(() => { if (isCurrent) setJournalLoading(false); });
+
     return () => {
       isCurrent = false;
     };
@@ -116,6 +126,52 @@ export default function EspacePage() {
     () => catalogueTopics.filter((topic) => (topic.title + " " + topic.subtitle).toLowerCase().includes(search.toLowerCase())),
     [catalogueTopics, search],
   );
+
+  async function saveJournalEntry() {
+    if (!note.trim()) return;
+    setJournalSaving(true);
+    setNotice("");
+    try {
+      if (selectedEntryId) {
+        await apiRequest("/me/journal/" + selectedEntryId, { method: "PATCH", body: JSON.stringify({ content: note }) });
+      } else {
+        const created = await apiRequest<{ id: string }>("/me/journal", { method: "POST", body: JSON.stringify({ content: note }) });
+        setSelectedEntryId(created.id);
+      }
+      const entries = await apiRequest<JournalEntry[]>("/me/journal");
+      setJournalEntries(entries);
+      setSaved(true);
+      setNotice("Ta note a été enregistrée dans ton journal chiffré.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Impossible d'enregistrer cette note.");
+    } finally {
+      setJournalSaving(false);
+    }
+  }
+
+  async function deleteJournalEntry(entryId: string) {
+    if (!window.confirm("Supprimer définitivement cette note ?")) return;
+    try {
+      await apiRequest("/me/journal/" + entryId, { method: "DELETE" });
+      setJournalEntries((entries) => entries.filter((entry) => entry.id !== entryId));
+      if (selectedEntryId === entryId) { setSelectedEntryId(null); setNote(""); setSaved(false); }
+      setNotice("La note a été supprimée.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Impossible de supprimer cette note.");
+    }
+  }
+
+  function openJournalEntry(entry: JournalEntry) {
+    setSelectedEntryId(entry.id);
+    setNote(entry.content);
+    setSaved(false);
+  }
+
+  function startNewJournalEntry() {
+    setSelectedEntryId(null);
+    setNote("");
+    setSaved(false);
+  }
 
   async function saveProfile() {
     setProfileSaving(true);
