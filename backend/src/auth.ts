@@ -1,5 +1,5 @@
+import { createRemoteJWKSet, decodeProtectedHeader, jwtVerify } from "jose";
 import type { NextFunction, Request, Response } from "express";
-import { createRemoteJWKSet, jwtVerify } from "jose";
 
 type AuthClaims = {
   sub: string;
@@ -8,19 +8,13 @@ type AuthClaims = {
 
 let remoteJwks: ReturnType<typeof createRemoteJWKSet> | undefined;
 
-function getKeySource() {
+function getRemoteJwks() {
   const supabaseUrl = process.env.SUPABASE_URL;
-  if (supabaseUrl) {
-    remoteJwks ??= createRemoteJWKSet(
-      new URL("/auth/v1/.well-known/jwks.json", supabaseUrl),
-    );
-    return remoteJwks;
-  }
-
-  const secret = process.env.SUPABASE_JWT_SECRET;
-  if (secret) return new TextEncoder().encode(secret);
-
-  throw new Error("Configure SUPABASE_URL ou SUPABASE_JWT_SECRET.");
+  if (!supabaseUrl) throw new Error("SUPABASE_URL n'est pas configurée.");
+  remoteJwks ??= createRemoteJWKSet(
+    new URL("/auth/v1/.well-known/jwks.json", supabaseUrl),
+  );
+  return remoteJwks;
 }
 
 declare global {
@@ -47,10 +41,17 @@ export async function requireAuth(
   }
 
   try {
+    const algorithm = decodeProtectedHeader(token).alg;
+    const legacySecret = process.env.SUPABASE_JWT_SECRET;
+    const key =
+      algorithm === "HS256" && legacySecret
+        ? new TextEncoder().encode(legacySecret)
+        : getRemoteJwks();
+
     const issuer = process.env.SUPABASE_URL
       ? `${process.env.SUPABASE_URL}/auth/v1`
       : undefined;
-    const { payload } = await jwtVerify(token, getKeySource(), {
+    const { payload } = await jwtVerify(token, key, {
       ...(issuer ? { issuer } : {}),
       audience: "authenticated",
     });
