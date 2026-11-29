@@ -28,7 +28,7 @@ Dernière mise à jour : 2026-11-29.
 - Le profil est récupéré depuis l'API ; l'édition du profil reste à connecter dans l'interface.
 - Le journal est volontairement non persistant dans la maquette. Ne pas y saisir de données intimes réelles.
 - Le téléversement signé Cloudinary est préparé côté administration ; la livraison optimisée/privée des médias et les tests de formats restent à finaliser.
-- Le CMS couvre les opérations éditoriales de base, mais doit encore être testé et enrichi (édition avancée, gestion des quiz, réorganisation, suppression/archivage, prévisualisation).
+- Le CMS couvre la création des univers, parcours et leçons ainsi que l'ajout de médias. L'édition avancée, la gestion des quiz, la réorganisation, l'archivage et la prévisualisation restent à développer.
 - Les règles d'accès selon les tranches d'âge ne sont pas encore implémentées. En attendant, l'API publique bloque les contenus PERSONAL et SENSITIVE.
 - Les abonnements et paiements ne sont pas développés.
 - Les pages légales ne sont pas rédigées.
