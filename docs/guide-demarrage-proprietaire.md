@@ -80,7 +80,22 @@ Vérifier :
 
 Créer un compte de test avec une adresse e-mail que tu contrôles, confirmer l'adresse, puis tester la connexion et la déconnexion.\n\n### Activer ton accès administratrice\n1. Créer et confirmer ton propre compte Éclora.\n2. Ajouter temporairement la clé Supabase `service_role` dans `backend/.env` sous `SUPABASE_SERVICE_ROLE_KEY`. Cette clé est extrêmement sensible : ne jamais la mettre dans le frontend, dans GitHub ou dans une capture d'écran.\n3. Depuis la racine, exécuter :\n\n```bash\npnpm --filter @eclora/api admin:promote -- ton-adresse@example.com\n```\n\n4. Supprimer ensuite la valeur `SUPABASE_SERVICE_ROLE_KEY` de `backend/.env`.\n5. Se déconnecter puis se reconnecter. L'administration est accessible à `/administration`.\n\nCe script attribue le rôle admin dans les métadonnées serveur Supabase. Ne jamais attribuer ce rôle à un compte membre ordinaire.
 
-## 5. Avant toute mise en ligne
+## 5. Préparer les premiers contenus dans l'administration
+
+Après avoir démarré le projet, connecté Supabase et activé ton rôle administratrice :
+
+1. Ouvrir `http://localhost:3000/administration`.
+2. Les cinq univers de départ sont déjà créés par le script de seed.
+3. Créer une leçon dans le bon univers. Elle est enregistrée en brouillon.
+4. Ajouter le texte et, si nécessaire, une image, une vidéo ou un piste audio. Les médias téléversés sont publics et sont donc limités aux leçons de sensibilité GENERAL.
+5. Créer un parcours dans le même univers.
+6. Dans la liste des parcours, ouvrir « Associer les leçons » et sélectionner les étapes dans l'ordre souhaité.
+7. Publier d'abord les leçons générales, puis publier le parcours. Un parcours ne peut pas être publié sans au moins une leçon générale publiée.
+8. Les contenus PERSONAL et SENSITIVE restent bloqués dans l'API publique tant que les contrôles d'âge et la diffusion privée ne sont pas implémentés.
+
+Ne téléverse aucune donnée personnelle, image privée ou information intime d'une utilisatrice sur Cloudinary avec ce système de médias publics.
+
+## 6. Avant toute mise en ligne
 
 - Choisir l'hébergeur du backend et créer son service.
 - Déployer le frontend sur Vercel et le backend sur un hébergeur Node compatible.
