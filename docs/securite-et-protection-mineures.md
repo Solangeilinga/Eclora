@@ -34,8 +34,10 @@ La case de revue dans l'interface est une attestation humaine. Elle ne prouve pa
 - Information claire des mineures et, lorsque la loi l'exige, consentement parental.
 - Suppression de compte et export des données.
 - Politique de conservation et suppression des journaux.
-- Journal privé chiffré avec une gestion de clés adaptée ; ne pas stocker les entrées intimes en clair.
+- Revue indépendante du modèle de chiffrement du journal, de la gestion/rotation/sauvegarde des clés et des procédures de restauration ; ne pas présenter le chiffrement serveur comme un chiffrement de bout en bout.
 - Gestion des incidents, demandes de signalement et contacts d'aide.
 - Revue juridique pays par pays pour les marchés visés.
+
+Le journal dispose maintenant d'un chiffrement AES-256-GCM côté serveur et d'une isolation des notes par compte. Le serveur peut techniquement déchiffrer les notes : ce n'est pas du chiffrement de bout en bout. La fonction est désactivée par défaut via JOURNAL_ENABLED=false. Ne l'activer qu'après revue juridique, validation de la politique de confidentialité, de la conservation, des sauvegardes et des règles adaptées aux mineures.
 
 Ne pas ouvrir les contenus sensibles, le journal intime persistant ou les fonctions sociales avant validation de ces points.
