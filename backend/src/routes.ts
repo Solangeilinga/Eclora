@@ -69,6 +69,7 @@ router.get("/journeys/:slug", async (request, response, next) => {
         estimatedDays: true,
         universe: { select: { slug: true, title: true } },
         lessons: {
+          where: { lesson: { status: "PUBLISHED", sensitivity: "GENERAL" } },
           orderBy: { position: "asc" },
           select: {
             position: true,
@@ -103,6 +104,7 @@ router.get("/lessons/:slug", async (request, response, next) => {
       where: {
         slug: request.params.slug,
         status: "PUBLISHED",
+        sensitivity: "GENERAL",
         universe: { isPublished: true },
       },
       select: {
@@ -163,6 +165,7 @@ router.get("/lessons/:slug/quiz", async (request, response, next) => {
         lesson: {
           slug: request.params.slug,
           status: "PUBLISHED",
+          sensitivity: "GENERAL",
           universe: { isPublished: true },
         },
       },
@@ -210,6 +213,7 @@ router.post("/lessons/:slug/quiz/answer", requireAuth, async (request, response,
             lesson: {
               slug: request.params.slug,
               status: "PUBLISHED",
+              sensitivity: "GENERAL",
               universe: { isPublished: true },
             },
           },
