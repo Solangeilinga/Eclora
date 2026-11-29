@@ -12,6 +12,7 @@ export default function ConnexionPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
+  const [confirmedMinimumAge, setConfirmedMinimumAge] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -88,11 +89,12 @@ export default function ConnexionPage() {
             {mode === "signup" && <label>Comment souhaites-tu être appelée ?<input value={displayName} onChange={(event) => setDisplayName(event.target.value)} autoComplete="nickname" placeholder="Ton prénom ou pseudo" maxLength={40} /></label>}
             <label>Adresse e-mail<input type="email" required value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" placeholder="toi@exemple.com" /></label>
             <label>Mot de passe<input type="password" required minLength={8} value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={mode === "signup" ? "new-password" : "current-password"} placeholder="8 caractères minimum" /></label>
+            {mode === "signup" && <label className="auth-age-confirm"><input type="checkbox" required checked={confirmedMinimumAge} onChange={(event) => setConfirmedMinimumAge(event.target.checked)} /><span>Je confirme avoir au moins 13 ans.</span></label>}
             {error && <p className="auth-error" role="alert">{error}</p>}
             {message && <p className="auth-message" role="status">{message}</p>}
             <button className="auth-submit" type="submit" disabled={loading}>{loading ? "Un instant..." : mode === "signup" ? "Créer mon compte" : "Me connecter"} <ArrowRight size={16} /></button>
           </form>
-          <p className="auth-smallprint">En continuant, tu acceptes que ton compte soit créé pour accéder à Éclora. Les conditions d'utilisation et la politique de confidentialité devront être publiées avant l'ouverture au public.</p>
+          <p className="auth-smallprint">Éclora est destiné aux personnes âgées de 13 ans et plus. Après connexion, une tranche d'âge sera demandée pour adapter les contenus. Cette déclaration ne constitue pas une vérification de l'âge. Les conditions d'utilisation et la politique de confidentialité devront être publiées avant l'ouverture au public.</p>
         </div>
       </section>
       <footer className="auth-footer">éclora<span>.</span> · Apprendre, se connaître, grandir.</footer>
