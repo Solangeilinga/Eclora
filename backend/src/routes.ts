@@ -217,7 +217,7 @@ router.get("/me/progress", requireAuth, async (request, response, next) => {
   try {
     const progress = await prisma.lessonProgress.findMany({
       where: { userId: request.authUser!.id },
-      orderBy: { updatedAt: "desc" },
+      orderBy: { startedAt: "desc" },
       select: {
         startedAt: true,
         completedAt: true,
