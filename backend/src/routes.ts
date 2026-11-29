@@ -1,16 +1,55 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
-import { Router } from "express";
+import { Router, type Request, type Response, type NextFunction } from "express";
 import { requireAuth } from "./auth.js";
 import { prisma } from "./prisma.js";
 
 const router = Router();
+
+type MemberAgeBand = "TEEN_13_15" | "TEEN_16_17" | "ADULT_18_PLUS";
+
+declare global {
+  namespace Express {
+    interface Request { memberAgeBand?: MemberAgeBand; }
+  }
+}
+
+const ageBandBounds: Record<MemberAgeBand, { min: number; max: number }> = {
+  TEEN_13_15: { min: 13, max: 15 },
+  TEEN_16_17: { min: 16, max: 17 },
+  ADULT_18_PLUS: { min: 18, max: 120 },
+};
+
+function ageRangeFilter(ageBand: MemberAgeBand) {
+  const { min, max } = ageBandBounds[ageBand];
+  return {
+    AND: [
+      { OR: [{ recommendedMinAge: null }, { recommendedMinAge: { lte: min } }] },
+      { OR: [{ recommendedMaxAge: null }, { recommendedMaxAge: { gte: max } }] },
+    ],
+  };
+}
+
+async function requireAgeBand(request: Request, response: Response, next: NextFunction) {
+  try {
+    const profile = await prisma.userProfile.findUnique({
+      where: { id: request.authUser!.id },
+      select: { ageBand: true },
+    });
+    if (!profile?.ageBand || !(profile.ageBand in ageBandBounds)) {
+      response.status(428).json({ error: "Choisis d'abord ta tranche d'âge pour accéder aux contenus adaptés." });
+      return;
+    }
+    request.memberAgeBand = profile.ageBand as MemberAgeBand;
+    next();
+  } catch (error) { next(error); }
+}
 
 function routeParam(value: string | string[] | undefined): string {
   return Array.isArray(value) ? value[0] ?? "" : value ?? "";
 }
 
 // Public catalogue: only content explicitly published by the editorial team.
-router.get("/universes", async (_request, response, next) => {
+router.get("/universes", requireAuth, requireAgeBand, async (request, response, next) => {
   try {
     const universes = await prisma.universe.findMany({
       where: { isPublished: true },
@@ -21,7 +60,7 @@ router.get("/universes", async (_request, response, next) => {
         title: true,
         description: true,
         journeys: {
-          where: { status: "PUBLISHED" },
+          where: { status: "PUBLISHED", ...ageRangeFilter(request.memberAgeBand!) },
           orderBy: { position: "asc" },
           select: {
             id: true,
@@ -40,10 +79,10 @@ router.get("/universes", async (_request, response, next) => {
   }
 });
 
-router.get("/journeys", async (_request, response, next) => {
+router.get("/journeys", requireAuth, requireAgeBand, async (request, response, next) => {
   try {
     const journeys = await prisma.journey.findMany({
-      where: { status: "PUBLISHED", universe: { isPublished: true } },
+      where: { status: "PUBLISHED", universe: { isPublished: true }, ...ageRangeFilter(request.memberAgeBand!) },
       orderBy: [{ universe: { position: "asc" } }, { position: "asc" }],
       select: {
         id: true,
@@ -61,10 +100,10 @@ router.get("/journeys", async (_request, response, next) => {
   }
 });
 
-router.get("/journeys/:slug", async (request, response, next) => {
+router.get("/journeys/:slug", requireAuth, requireAgeBand, async (request, response, next) => {
   try {
     const journey = await prisma.journey.findFirst({
-      where: { slug: routeParam(request.params.slug), status: "PUBLISHED", universe: { isPublished: true } },
+      where: { slug: routeParam(request.params.slug), status: "PUBLISHED", universe: { isPublished: true }, ...ageRangeFilter(request.memberAgeBand!) },
       select: {
         id: true,
         slug: true,
@@ -74,7 +113,7 @@ router.get("/journeys/:slug", async (request, response, next) => {
         estimatedDays: true,
         universe: { select: { slug: true, title: true } },
         lessons: {
-          where: { lesson: { status: "PUBLISHED", sensitivity: "GENERAL" } },
+          where: { lesson: { status: "PUBLISHED", sensitivity: "GENERAL", ...ageRangeFilter(request.memberAgeBand!) } },
           orderBy: { position: "asc" },
           select: {
             position: true,
@@ -103,13 +142,14 @@ router.get("/journeys/:slug", async (request, response, next) => {
   }
 });
 
-router.get("/lessons/:slug", async (request, response, next) => {
+router.get("/lessons/:slug", requireAuth, requireAgeBand, async (request, response, next) => {
   try {
     const lesson = await prisma.lesson.findFirst({
       where: {
         slug: routeParam(request.params.slug),
         status: "PUBLISHED",
         sensitivity: "GENERAL",
+        ...ageRangeFilter(request.memberAgeBand!),
         universe: { isPublished: true },
       },
       select: {
@@ -295,7 +335,7 @@ router.get("/me", requireAuth, async (request, response, next) => {
       where: { id: request.authUser!.id },
       create: { id: request.authUser!.id, displayName: request.authUser!.displayName ?? null },
       update: {},
-      select: { id: true, displayName: true, createdAt: true },
+      select: { id: true, displayName: true, ageBand: true, createdAt: true },
     });
     response.json({ data: profile });
   } catch (error) {
@@ -304,7 +344,7 @@ router.get("/me", requireAuth, async (request, response, next) => {
 });
 
 
-router.get("/lessons/:slug/quiz", async (request, response, next) => {
+router.get("/lessons/:slug/quiz", requireAuth, requireAgeBand, async (request, response, next) => {
   try {
     const quiz = await prisma.quiz.findFirst({
       where: {
@@ -312,6 +352,7 @@ router.get("/lessons/:slug/quiz", async (request, response, next) => {
           slug: routeParam(request.params.slug),
           status: "PUBLISHED",
           sensitivity: "GENERAL",
+          ...ageRangeFilter(request.memberAgeBand!),
           universe: { isPublished: true },
         },
       },
@@ -406,21 +447,36 @@ router.get("/me/progress", requireAuth, async (request, response, next) => {
 router.patch("/me", requireAuth, async (request, response, next) => {
   try {
     const displayName = request.body?.displayName;
+    const ageBand = request.body?.ageBand;
+    const validAgeBands = ["TEEN_13_15", "TEEN_16_17", "ADULT_18_PLUS"];
     if (displayName !== undefined && (typeof displayName !== "string" || displayName.trim().length > 40)) {
       response.status(400).json({ error: "Le nom affiché doit contenir au maximum 40 caractères." });
       return;
     }
-
+    if (ageBand !== undefined && !validAgeBands.includes(ageBand)) {
+      response.status(400).json({ error: "Tranche d'âge invalide. Éclora est accessible à partir de 13 ans." });
+      return;
+    }
+    const existing = await prisma.userProfile.findUnique({ where: { id: request.authUser!.id }, select: { ageBand: true } });
+    if (existing?.ageBand && ageBand !== undefined && ageBand !== existing.ageBand) {
+      response.status(403).json({ error: "La tranche d'âge ne peut pas être modifiée depuis le profil. Contacte l'équipe d'assistance si elle a été déclarée par erreur." });
+      return;
+    }
     const profile = await prisma.userProfile.upsert({
       where: { id: request.authUser!.id },
-      create: { id: request.authUser!.id, displayName: typeof displayName === "string" ? displayName.trim() || null : null },
-      update: displayName === undefined ? {} : { displayName: displayName.trim() || null },
-      select: { id: true, displayName: true, createdAt: true, updatedAt: true },
+      create: {
+        id: request.authUser!.id,
+        displayName: typeof displayName === "string" ? displayName.trim() || null : null,
+        ageBand: ageBand ?? null,
+      },
+      update: {
+        ...(displayName === undefined ? {} : { displayName: displayName.trim() || null }),
+        ...(ageBand === undefined ? {} : { ageBand }),
+      },
+      select: { id: true, displayName: true, ageBand: true, createdAt: true, updatedAt: true },
     });
     response.json({ data: profile });
-  } catch (error) {
-    next(error);
-  }
+  } catch (error) { next(error); }
 });
 
 router.post("/progress/lessons/:lessonId/start", requireAuth, async (request, response, next) => {
