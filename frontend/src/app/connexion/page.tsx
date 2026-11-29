@@ -2,7 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import Link from "next/link";\nimport Image from "next/image";
 import { ArrowRight, Flower2, LockKeyhole } from "lucide-react";
 import { createBrowserClient } from "@supabase/ssr";
 
@@ -64,7 +64,7 @@ export default function ConnexionPage() {
   return (
     <main className="auth-shell">
       <header className="auth-header">
-        <Link className="auth-brand" href="/">éclora<span>.</span></Link>
+        <Link className="auth-brand auth-brand-lockup" href="/">\n          <Image src="/eclora-symbol.svg" alt="" width={44} height={44} priority />\n          <span>éclora<span>.</span></span>\n        </Link>
         <Link href="/" className="auth-back">Retour à l'accueil</Link>
       </header>
       <section className="auth-layout">
