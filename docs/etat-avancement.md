@@ -39,7 +39,7 @@ Dernière mise à jour : 2026-11-29.
 - Les pages légales ne sont pas rédigées.
 - Le schéma Prisma inclut les versions Cloudinary et les entrées de journal chiffrées ; la migration correspondante n'a pas encore été générée ni exécutée avec un projet Supabase configuré.
 - Les tests réels n'ont pas été exécutés avec un projet Supabase configuré.
-- Un workflow GitHub Actions de typecheck et build est ajouté ; son résultat n'a pas encore été vérifié dans cette session.
+- Le workflow GitHub Actions de typecheck et build a été exécuté avec succès sur le commit `1777ec1` (29 novembre 2026).
 - Aucun déploiement de production n'est confirmé.
 
 ## Critère de lancement
