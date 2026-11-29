@@ -1,11 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { createBrowserClient } from "@supabase/ssr";
 import {
   ArrowRight, Bell, BookOpen, CalendarDays, Check, ChevronRight,
   CircleHelp, Compass, Flower2, Heart, Home, LockKeyhole, Menu,
   MoreHorizontal, Play, Plus, Search, Settings, Sparkles, Sprout,
-  X, Bookmark, Clock3, Flame, PenLine, UserRound, Video,
+  X, Bookmark, Clock3, Flame, PenLine, UserRound, Video, LogOut,
 } from "lucide-react";
 import "./espace.css";
 
@@ -33,6 +35,7 @@ const topics = [
 ];
 
 export default function EspacePage() {
+  const router = useRouter();
   const [active, setActive] = useState<Section>("home");
   const [mobileMenu, setMobileMenu] = useState(false);
   const [search, setSearch] = useState("");
@@ -161,7 +164,7 @@ export default function EspacePage() {
           <div className="member-content inner-page">
             <p className="member-eyebrow">TON ESPACE PERSONNEL</p><h1>Mon <em>espace.</em></h1><p className="welcome-subtitle">Quelques repères pour garder ton expérience comme tu l'aimes.</p>
             <div className="profile-card"><div className="profile-avatar">S</div><div><h2>Bonjour, toi</h2><p>Membre Éclora · Profil de démonstration</p></div><span className="preview-chip">APERÇU</span></div>
-            <div className="settings-list"><button onClick={() => setNotice("La gestion du compte sera disponible après l'intégration de l'authentification.")}><UserRound size={18} /><span><strong>Informations du compte</strong><small>Nom, préférences et informations</small></span><ChevronRight size={17} /></button><button onClick={() => setNotice("Les préférences de notification seront configurables dans une prochaine étape.")}><Bell size={18} /><span><strong>Notifications</strong><small>Choisir les rappels que tu souhaites recevoir</small></span><ChevronRight size={17} /></button><button onClick={() => setNotice("Les paramètres de confidentialité détaillés seront ajoutés avant le lancement.")}><LockKeyhole size={18} /><span><strong>Confidentialité</strong><small>Comprendre et contrôler tes données</small></span><ChevronRight size={17} /></button><button onClick={() => setNotice("Le centre d'aide sera ajouté avant le lancement.")}><CircleHelp size={18} /><span><strong>Aide et informations</strong><small>Questions fréquentes et contact</small></span><ChevronRight size={17} /></button></div>
+            <div className="settings-list"><button onClick={() => setNotice("La gestion du compte sera disponible après l'intégration de l'authentification.")}><UserRound size={18} /><span><strong>Informations du compte</strong><small>Nom, préférences et informations</small></span><ChevronRight size={17} /></button><button onClick={() => setNotice("Les préférences de notification seront configurables dans une prochaine étape.")}><Bell size={18} /><span><strong>Notifications</strong><small>Choisir les rappels que tu souhaites recevoir</small></span><ChevronRight size={17} /></button><button onClick={() => setNotice("Les paramètres de confidentialité détaillés seront ajoutés avant le lancement.")}><LockKeyhole size={18} /><span><strong>Confidentialité</strong><small>Comprendre et contrôler tes données</small></span><ChevronRight size={17} /></button><button onClick={() => setNotice("Le centre d'aide sera ajouté avant le lancement.")}><CircleHelp size={18} /><span><strong>Aide et informations</strong><small>Questions fréquentes et contact</small></span><ChevronRight size={17} /></button><button onClick={async () => { const url = process.env.NEXT_PUBLIC_SUPABASE_URL; const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY; if (!url || !key) { setNotice("La connexion Supabase n'est pas configurée."); return; } const supabase = createBrowserClient(url, key); await supabase.auth.signOut(); router.push("/connexion"); router.refresh(); }}><LogOut size={18} /><span><strong>Me déconnecter</strong><small>Fermer ma session Éclora</small></span><ChevronRight size={17} /></button></div>
             <div className="profile-footnote">Cette interface est une maquette interactive. Aucun compte réel n'est créé et aucune donnée personnelle n'est transmise.</div>
           </div>
         )}
