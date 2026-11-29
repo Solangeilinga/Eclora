@@ -42,6 +42,9 @@ export async function requireAuth(
   }
 
   try {
+    const supabaseUrl = process.env.SUPABASE_URL;
+    if (!supabaseUrl) throw new Error("SUPABASE_URL n'est pas configurée.");
+
     const algorithm = decodeProtectedHeader(token).alg;
     const legacySecret = process.env.SUPABASE_JWT_SECRET;
     const key =
@@ -49,11 +52,8 @@ export async function requireAuth(
         ? new TextEncoder().encode(legacySecret)
         : getRemoteJwks();
 
-    const issuer = process.env.SUPABASE_URL
-      ? `${process.env.SUPABASE_URL}/auth/v1`
-      : undefined;
     const { payload } = await jwtVerify(token, key, {
-      ...(issuer ? { issuer } : {}),
+      issuer: `${supabaseUrl}/auth/v1`,
       audience: "authenticated",
     });
 
