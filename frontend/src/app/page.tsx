@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowDown,
@@ -146,7 +147,7 @@ export default function HomePage() {
       </section>
 
       <footer className="site-footer">
-        <Link className="brand" href="/">éclora<span>.</span></Link>
+        <Link className="brand brand-lockup" href="/">\n          <Image src="/eclora-symbol.svg" alt="" width={34} height={34} />\n          <span>éclora<span className="brand-dot">.</span></span>\n        </Link>
         <p>Un espace pour grandir en confiance.</p>
         <span>© {new Date().getFullYear()} Éclora</span>
       </footer>
