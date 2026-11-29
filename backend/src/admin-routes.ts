@@ -233,6 +233,7 @@ router.post("/lessons", async (request, response, next) => {
       response.status(400).json({ error: "Type de contenu invalide." });
       return;
     }
+    if (body.requiresExpertReview !== undefined && typeof body.requiresExpertReview !== "boolean") { response.status(400).json({ error: "Le choix de revue experte est invalide." }); return; }
     if (body.sensitivity !== undefined && !sensitivities.includes(body.sensitivity)) {
       response.status(400).json({ error: "Niveau de sensibilité invalide." });
       return;
@@ -254,6 +255,7 @@ router.post("/lessons", async (request, response, next) => {
         contentMarkdown: typeof body.contentMarkdown === "string" ? body.contentMarkdown : null,
         contentType: (body.contentType as ContentType) ?? ContentType.ARTICLE,
         sensitivity: (body.sensitivity as SensitivityLevel) ?? SensitivityLevel.GENERAL,
+        requiresExpertReview: body.requiresExpertReview === true,
         estimatedMinutes: Number.isInteger(body.estimatedMinutes) && body.estimatedMinutes > 0 ? body.estimatedMinutes : null,
         recommendedMinAge: minAge,
         recommendedMaxAge: maxAge,
@@ -266,7 +268,7 @@ router.post("/lessons", async (request, response, next) => {
 router.patch("/lessons/:id", async (request, response, next) => {
   try {
     const body = request.body ?? {};
-    const current = await prisma.lesson.findUnique({ where: { id: routeParam(request.params.id) }, select: { title: true, summary: true, contentMarkdown: true, sensitivity: true, reviewedAt: true, reviewedByName: true, reviewedByQualification: true, reviewNotes: true, status: true, recommendedMinAge: true, recommendedMaxAge: true, _count: { select: { assets: true } } } });
+    const current = await prisma.lesson.findUnique({ where: { id: routeParam(request.params.id) }, select: { title: true, summary: true, contentMarkdown: true, sensitivity: true, requiresExpertReview: true, reviewedAt: true, reviewedByName: true, reviewedByQualification: true, reviewNotes: true, status: true, recommendedMinAge: true, recommendedMaxAge: true, _count: { select: { assets: true } } } });
     if (!current) { response.status(404).json({ error: "Leçon introuvable." }); return; }
 
     const data: Prisma.LessonUpdateInput = {};
@@ -308,17 +310,23 @@ router.patch("/lessons/:id", async (request, response, next) => {
     if (body.recommendedMaxAge !== undefined) data.recommendedMaxAge = nextMaxAge;
     const nextStatus = body.status ?? current.status;
     const nextSensitivity = body.sensitivity ?? current.sensitivity;
+    const nextRequiresExpertReview = body.requiresExpertReview ?? current.requiresExpertReview;
+    if (body.requiresExpertReview !== undefined) {
+      if (typeof body.requiresExpertReview !== "boolean") { response.status(400).json({ error: "Le choix de revue experte est invalide." }); return; }
+      data.requiresExpertReview = body.requiresExpertReview;
+    }
     const reviewMaterialChanged =
       (body.title !== undefined && body.title !== current.title) ||
       (body.summary !== undefined && body.summary !== current.summary) ||
       (body.contentMarkdown !== undefined && body.contentMarkdown !== current.contentMarkdown) ||
       (body.sensitivity !== undefined && body.sensitivity !== current.sensitivity) ||
+      (body.requiresExpertReview !== undefined && body.requiresExpertReview !== current.requiresExpertReview) ||
       (body.recommendedMinAge !== undefined && body.recommendedMinAge !== current.recommendedMinAge) ||
       (body.recommendedMaxAge !== undefined && body.recommendedMaxAge !== current.recommendedMaxAge);
     const reviewSubmitted = Boolean(body.reviewedAt) &&
       typeof body.reviewedByName === "string" && body.reviewedByName.trim() &&
       typeof body.reviewedByQualification === "string" && body.reviewedByQualification.trim();
-    const invalidatePreviousReview = nextSensitivity !== SensitivityLevel.GENERAL && reviewMaterialChanged && !reviewSubmitted;
+    const invalidatePreviousReview = (nextSensitivity !== SensitivityLevel.GENERAL || nextRequiresExpertReview) && reviewMaterialChanged && !reviewSubmitted;
     const nextReviewedAt = invalidatePreviousReview
       ? null
       : body.reviewedAt === null
@@ -339,7 +347,7 @@ router.patch("/lessons/:id", async (request, response, next) => {
       if (!statuses.includes(body.status)) { response.status(400).json({ error: "Statut invalide." }); return; }
       data.status = body.status as PublicationStatus;
     }
-    if (nextStatus === PublicationStatus.PUBLISHED && nextSensitivity !== SensitivityLevel.GENERAL &&
+    if (nextStatus === PublicationStatus.PUBLISHED && (nextSensitivity !== SensitivityLevel.GENERAL || nextRequiresExpertReview) &&
         (!nextReviewedAt || typeof nextReviewerName !== "string" || !nextReviewerName.trim() ||
          typeof nextReviewerQualification !== "string" || !nextReviewerQualification.trim())) {
       response.status(422).json({ error: "Avant publication, indique la date, le nom et la qualification de la personne ayant relu ce contenu." });
