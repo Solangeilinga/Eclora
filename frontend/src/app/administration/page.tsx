@@ -9,7 +9,7 @@ import "./administration.css";
 
 type Universe = { id: string; slug: string; title: string; description: string; isPublished?: boolean };
 type Journey = { id: string; slug: string; title: string; summary: string; status: string; universe: { id: string; title: string }; lessons: { lessonId: string; position: number }[] };
-type Lesson = { id: string; slug: string; title: string; summary: string; status: string; sensitivity: string; contentType: string; contentMarkdown?: string | null; universe: { id: string; title: string } };
+type Lesson = { id: string; slug: string; title: string; summary: string; status: string; sensitivity: string; contentType: string; contentMarkdown?: string | null; recommendedMinAge?: number | null; recommendedMaxAge?: number | null; universe: { id: string; title: string } };
 type AdminQuiz = { id: string; title: string; lessonId: string; lesson: { title: string; slug: string; universe: { title: string } }; questions: { id: string; prompt: string; options: { id: string; label: string; isCorrect: boolean; feedback: string | null }[] }[] };
 type QuizDraftQuestion = { prompt: string; options: { label: string; isCorrect: boolean; feedback: string }[] };
 type UploadSignature = { cloudName: string; apiKey: string; timestamp: number; folder: string; resourceType: string; signature: string };
@@ -28,7 +28,7 @@ export default function AdministrationPage() {
   const [journeyLessonSelections, setJourneyLessonSelections] = useState<Record<string, string[]>>({});
   const [universeForm, setUniverseForm] = useState({ title: "", slug: "", description: "" });
   const [journeyForm, setJourneyForm] = useState({ title: "", slug: "", summary: "", universeId: "", estimatedDays: "7" });
-  const [lessonForm, setLessonForm] = useState({ title: "", slug: "", summary: "", universeId: "", contentType: "ARTICLE", sensitivity: "GENERAL", contentMarkdown: "" });
+  const [lessonForm, setLessonForm] = useState({ title: "", slug: "", summary: "", universeId: "", contentType: "ARTICLE", sensitivity: "GENERAL", recommendedMinAge: "", recommendedMaxAge: "", contentMarkdown: "" });
   const [editingLessonId, setEditingLessonId] = useState<string | null>(null);
 
   async function refresh() {
@@ -135,6 +135,8 @@ export default function AdministrationPage() {
       universeId: lesson.universe.id,
       contentType: lesson.contentType,
       sensitivity: lesson.sensitivity,
+      recommendedMinAge: lesson.recommendedMinAge == null ? "" : String(lesson.recommendedMinAge),
+      recommendedMaxAge: lesson.recommendedMaxAge == null ? "" : String(lesson.recommendedMaxAge),
       contentMarkdown: lesson.contentMarkdown ?? "",
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -145,7 +147,7 @@ export default function AdministrationPage() {
     setSaving(true); setError(""); setMessage("");
     try {
       const path = editingLessonId ? "/admin/lessons/" + editingLessonId : "/admin/lessons";
-      await apiRequest(path, { method: editingLessonId ? "PATCH" : "POST", body: JSON.stringify(lessonForm) });
+      await apiRequest(path, { method: editingLessonId ? "PATCH" : "POST", body: JSON.stringify({ ...lessonForm, recommendedMinAge: lessonForm.recommendedMinAge === "" ? null : Number(lessonForm.recommendedMinAge), recommendedMaxAge: lessonForm.recommendedMaxAge === "" ? null : Number(lessonForm.recommendedMaxAge) }) });
       setMessage(editingLessonId ? "Leçon mise à jour." : "Leçon créée en brouillon.");
       setEditingLessonId(null);
       setLessonForm((value) => ({ ...value, title: "", slug: "", summary: "", contentMarkdown: "" }));
@@ -324,7 +326,7 @@ export default function AdministrationPage() {
                   <div className="admin-form-columns">
                     <label>Univers<select required value={lessonForm.universeId} onChange={(e) => setLessonForm({ ...lessonForm, universeId: e.target.value })}><option value="">Choisir un univers</option>{universes.map((u) => <option key={u.id} value={u.id}>{u.title}</option>)}</select></label>
                     <label>Type<select value={lessonForm.contentType} onChange={(e) => setLessonForm({ ...lessonForm, contentType: e.target.value })}><option value="ARTICLE">Article</option><option value="VIDEO">Vidéo</option><option value="AUDIO">Audio</option><option value="EXERCISE">Exercice</option></select></label>
-                    <label>Sensibilité<select value={lessonForm.sensitivity} onChange={(e) => setLessonForm({ ...lessonForm, sensitivity: e.target.value })}><option value="GENERAL">Général</option><option value="PERSONAL">Personnel</option><option value="SENSITIVE">Sensible</option></select></label>
+                    <label>Sensibilité<select value={lessonForm.sensitivity} onChange={(e) => setLessonForm({ ...lessonForm, sensitivity: e.target.value })}><option value="GENERAL">Général</option><option value="PERSONAL">Personnel</option><option value="SENSITIVE">Sensible</option></select></label><label>Âge minimum conseillé<input type="number" min="13" max="120" value={lessonForm.recommendedMinAge} onChange={(e) => setLessonForm({ ...lessonForm, recommendedMinAge: e.target.value })} placeholder="Facultatif" /></label><label>Âge maximum conseillé<input type="number" min="13" max="120" value={lessonForm.recommendedMaxAge} onChange={(e) => setLessonForm({ ...lessonForm, recommendedMaxAge: e.target.value })} placeholder="Facultatif" /></label>
                     <label>Titre<input required maxLength={140} value={lessonForm.title} onChange={(e) => setLessonForm({ ...lessonForm, title: e.target.value })} /></label>
                     <label>Identifiant URL<input required pattern="[a-z0-9]+(-[a-z0-9]+)*" value={lessonForm.slug} onChange={(e) => setLessonForm({ ...lessonForm, slug: e.target.value })} placeholder="titre-de-la-lecon" /></label>
                     <label className="admin-full">Résumé<textarea required maxLength={600} rows={2} value={lessonForm.summary} onChange={(e) => setLessonForm({ ...lessonForm, summary: e.target.value })} /></label>
