@@ -13,12 +13,12 @@ L'applicabilité d'une loi dépend notamment du lieu d'établissement de l'entit
 
 ### Burkina Faso
 
-- Une nouvelle loi n°037-2026/ALP du 3 août 2026 portant protection des personnes à l'égard du traitement des données personnelles a été promulguée par le décret n°2026-1034/PF du 22 septembre 2026. Elle remplace le cadre précédent et doit être traitée comme le texte de référence à analyser avant tout lancement au Burkina Faso.
+- Une nouvelle loi n°037-2026/ALP du 3 août 2026 portant protection des personnes à l'égard du traitement des données personnelles a été promulguée par le décret n°2026-1034/PF du 22 septembre 2026. Son article 68 abroge la loi n°001-2021/AN et les dispositions antérieures contraires. L'article 67 prévoit un délai de mise en conformité de six mois à compter de son entrée en vigueur ; la date exacte d'entrée en vigueur et le régime transitoire doivent être confirmés avec la CIL ou un juriste local.
 - Son champ d'application vise aussi, sous conditions, les responsables non établis au Burkina Faso qui offrent des services ou traitent les données de personnes situées dans le pays (article 3).
 - Le consentement préalable est le principe général, avec plusieurs exceptions (article 11). Les données de santé, de vie sexuelle et d'autres catégories sensibles sont encadrées spécifiquement (article 26).
 - Une analyse d'impact est requise dans certains traitements à risque élevé, notamment les données de mineurs à grande échelle, les données de santé à grande échelle et l'utilisation de systèmes d'IA (article 28).
 - Le texte prévoit une notification à l'autorité dans les 48 heures pour certaines violations présentant un risque pour les droits et libertés (article 24).
-- Les transferts vers l'étranger sont soumis à un régime d'adéquation et à une autorisation préalable, avec garanties contractuelles et techniques (articles 46 à 48). Ce point est déterminant si Éclora utilise des prestataires cloud dont les données sont hébergées hors du Burkina Faso.
+- Les transferts vers l'étranger figurent parmi les traitements soumis à autorisation préalable (article 37). Les articles 46 à 48 prévoient en plus un régime d'adéquation, des clauses de confidentialité et de réversibilité ainsi que des garanties techniques. Ce point est déterminant si Éclora utilise des prestataires cloud dont les données sont hébergées hors du Burkina Faso.
 - La recherche du texte n'a pas fait apparaître de disposition explicite fixant un âge numérique de consentement spécifique aux mineurs. Cela ne signifie pas qu'aucune règle de capacité, de représentation ou de protection de l'enfant ne s'applique : ce point doit être confirmé par un juriste burkinabè.
 
 Source principale : décret de promulgation et loi n°037-2026/ALP publiés par la CIL : https://cil.bf/wp-content/uploads/2026/10/DECRET-N%C2%B02026-1034-PF.pdf
