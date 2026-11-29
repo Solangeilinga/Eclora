@@ -37,7 +37,7 @@ export default function AdministrationPage() {
       setUniverses(nextUniverses);
       setJourneys(nextJourneys);
       setLessons(nextLessons);
-      setJourneyLessonSelections(Object.fromEntries(nextJourneys.map((journey) => [journey.id, journey.lessons.map((item) => item.lessonId)])));
+      setJourneyLessonSelections(Object.fromEntries(nextJourneys.map((journey) => [journey.id, journey.lessons.map((item) => item.lessonId)] as const)));
       if (!journeyForm.universeId && nextUniverses[0]) setJourneyForm((value) => ({ ...value, universeId: nextUniverses[0].id }));
       if (!lessonForm.universeId && nextUniverses[0]) setLessonForm((value) => ({ ...value, universeId: nextUniverses[0].id }));
     } catch (caught) {
