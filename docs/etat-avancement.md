@@ -34,7 +34,8 @@ Dernière mise à jour : 2026-11-29.
 - Les règles d'accès selon les tranches d'âge ne sont pas encore implémentées. En attendant, l'API publique bloque les contenus PERSONAL et SENSITIVE.
 - Les abonnements et paiements ne sont pas développés.
 - Les pages légales ne sont pas rédigées.
-- Les migrations et les tests réels n'ont pas été exécutés avec un projet Supabase configuré.
+- Le schéma Prisma inclut les versions Cloudinary ; la migration correspondante n'a pas encore été générée ni exécutée avec un projet Supabase configuré.
+- Les tests réels n'ont pas été exécutés avec un projet Supabase configuré.
 - Un workflow GitHub Actions de typecheck et build est ajouté ; son résultat n'a pas encore été vérifié dans cette session.
 - Aucun déploiement de production n'est confirmé.
 
