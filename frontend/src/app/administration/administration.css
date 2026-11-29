@@ -38,3 +38,7 @@
 .admin-quiz-option>label input{width:auto;accent-color:#754052}
 .admin-quiz-form-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 @media(max-width:560px){.admin-quiz-option{grid-template-columns:1fr}.admin-quiz-option>label{white-space:normal}}
+
+
+.admin-edit-lesson,.admin-cancel-edit{display:inline-flex;align-items:center;gap:6px;border:1px solid #eadde3;background:#fff;border-radius:8px;padding:8px 10px;color:#754052;font:600 10px "DM Sans",sans-serif;cursor:pointer}
+.admin-cancel-edit{margin-left:auto}
