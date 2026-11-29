@@ -152,6 +152,7 @@ router.get("/lessons/:slug", requireAuth, requireAgeBand, async (request, respon
         slug: routeParam(request.params.slug),
         status: "PUBLISHED",
         sensitivity: "GENERAL",
+        ...ageRangeFilter(request.memberAgeBand!),
         universe: { isPublished: true },
       },
       select: {
