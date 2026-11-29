@@ -167,3 +167,51 @@ h1 em, h2 em { color: #a96f76; font-weight: 500; }
   .site-footer { padding: 25px 7%; flex-wrap: wrap; }
   .site-footer p { order: 3; width: 100%; }
 }
+
+
+/* Éclora — identité visuelle rose poudré & lavande */
+:root {
+  --ink: #49313F;
+  --muted: #806C78;
+  --wine: #A85C78;
+  --wine-dark: #754052;
+  --cream: #FFF5F1;
+  --paper: #FFFBFA;
+  --line: #F0DCE4;
+  --rose: #F8DDE5;
+}
+body { background: var(--cream); color: var(--ink); }
+.site-header { border-bottom-color: #F0DCE4; }
+.brand span, h1 em, h2 em { color: #A85C78; }
+.eyebrow { color: #A85C78; }
+.hero .eyebrow span { background: #EFA6B8; }
+.button-dark { background: #754052; }
+.button-dark:hover { background: #A85C78; }
+.text-link:hover, .desktop-nav a:hover { color: #A85C78; }
+.note-icon { border-color: #EFA6B8; color: #A85C78; }
+.art-orbit { border-color: rgba(168,92,120,.22); }
+.art-sun { background: #F8DDE5; }
+.petal-one { background: #A85C78; }
+.petal-two { background: #EFA6B8; }
+.petal-three { background: #D9B8E8; }
+.art-stem { background: #A85C78; }
+.art-leaf { background: #C99BB8; }
+.art-caption { color: #754052; }
+.art-spark { color: #A85C78; }
+.intro-strip { background: #F8DDE5; }
+.intro-strip p { color: #754052; }
+.intro-strip p span { color: #A85C78; }
+.intro-line { background: #EFA6B8; }
+.theme-card.rose { background: #F8DDE5; }
+.theme-card.peach { background: #FCE8E7; }
+.theme-card.sage { background: #F0E5F5; }
+.theme-card.lavender { background: #EDE2F5; }
+.theme-topline { color: #A85C78; }
+.theme-card h3 { color: #49313F; }
+.theme-card p { color: #806C78; }
+.theme-arrow { border-color: rgba(117,64,82,.25); color: #754052; }
+.journey-section { background: #754052; }
+.journey-section .eyebrow { color: #F8DDE5; }
+.journey-section h2 em { color: #EFA6B8; }
+.button-light { background: #FFF5F1; color: #754052; }
+.site-footer { border-top-color: #F0DCE4; }
