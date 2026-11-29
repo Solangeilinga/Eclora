@@ -60,6 +60,8 @@ pnpm --filter @eclora/api db:migrate --name init
 pnpm --filter @eclora/api db:seed
 ```
 
+La première migration sera créée dans `backend/prisma/migrations/`. Après vérification, ajoute ce dossier au dépôt Git et pousse-le sur GitHub afin que les environnements de test et de production utilisent exactement la même structure. Ne pousse jamais les fichiers `.env`.
+
 Si la commande de migration échoue, conserver le message d'erreur complet sans publier de secrets. Ne pas supprimer la base pour contourner une erreur.
 
 ## 4. Démarrer et vérifier
