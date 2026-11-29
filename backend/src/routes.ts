@@ -160,12 +160,16 @@ router.get("/lessons/:slug", async (request, response, next) => {
   }
 });
 
-function journalKey(): Buffer | null {
-  if (process.env.JOURNAL_ENABLED !== "true") return null;
+function journalEncryptionKey(): Buffer | null {
   const encoded = process.env.JOURNAL_ENCRYPTION_KEY;
   if (!encoded) return null;
   const key = Buffer.from(encoded, "base64");
   return key.length === 32 ? key : null;
+}
+
+function journalKey(): Buffer | null {
+  if (process.env.JOURNAL_ENABLED !== "true") return null;
+  return journalEncryptionKey();
 }
 
 function encryptJournalContent(content: string, key: Buffer) {
@@ -223,6 +227,68 @@ router.delete("/me/journal/:id", requireAuth, async (request, response, next) =>
 });
 
 // Profile and progress endpoints require a valid Supabase access token.
+router.get("/me/export", requireAuth, async (request, response, next) => {
+  try {
+    const userId = request.authUser!.id;
+    const [profile, progress, journalEntries] = await Promise.all([
+      prisma.userProfile.findUnique({ where: { id: userId }, select: { id: true, displayName: true, createdAt: true, updatedAt: true } }),
+      prisma.lessonProgress.findMany({
+        where: { userId },
+        orderBy: { startedAt: "desc" },
+        select: { startedAt: true, completedAt: true, lesson: { select: { slug: true, title: true } } },
+      }),
+      prisma.journalEntry.findMany({
+        where: { userId },
+        orderBy: { updatedAt: "desc" },
+        select: { id: true, encryptedContent: true, iv: true, authTag: true, createdAt: true, updatedAt: true },
+      }),
+    ]);
+
+    const key = journalEncryptionKey();
+    if (journalEntries.length > 0 && !key) {
+      response.status(503).json({ error: "L'export du journal est temporairement indisponible : clé de chiffrement absente." });
+      return;
+    }
+    response.json({
+      data: {
+        exportedAt: new Date().toISOString(),
+        profile,
+        progress,
+        journalEntries: key ? journalEntries.map((entry) => ({
+          id: entry.id,
+          content: decryptJournalContent(entry, key),
+          createdAt: entry.createdAt,
+          updatedAt: entry.updatedAt,
+        })) : [],
+      },
+    });
+  } catch (error) { next(error); }
+});
+
+router.delete("/me/account", requireAuth, async (request, response, next) => {
+  try {
+    const supabaseUrl = process.env.SUPABASE_URL;
+    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!supabaseUrl || !serviceRoleKey) {
+      response.status(503).json({ error: "La suppression complète du compte n'est pas configurée." });
+      return;
+    }
+
+    // Remove application data first; related progress and journal entries cascade.
+    await prisma.userProfile.deleteMany({ where: { id: request.authUser!.id } });
+
+    const deletion = await fetch(`${supabaseUrl}/auth/v1/admin/users/${request.authUser!.id}`, {
+      method: "DELETE",
+      headers: { apikey: serviceRoleKey, Authorization: `Bearer ${serviceRoleKey}` },
+    });
+    if (!deletion.ok && deletion.status !== 404) {
+      response.status(502).json({ error: "Les données Éclora ont été supprimées, mais la suppression du compte d'authentification doit être relancée." });
+      return;
+    }
+    response.status(204).end();
+  } catch (error) { next(error); }
+});
+
 router.get("/me", requireAuth, async (request, response, next) => {
   try {
     const profile = await prisma.userProfile.upsert({
