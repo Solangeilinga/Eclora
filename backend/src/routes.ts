@@ -91,7 +91,7 @@ router.get("/journeys", requireAuth, requireAgeBand, async (request, response, n
         summary: true,
         estimatedDays: true,
         universe: { select: { slug: true, title: true } },
-        _count: { select: { lessons: true } },
+        _count: { select: { lessons: { where: { lesson: { status: "PUBLISHED", sensitivity: "GENERAL", ...ageRangeFilter(request.memberAgeBand!) } } } } },
       },
     });
     response.json({ data: journeys });
