@@ -1,0 +1,16 @@
+{
+  "name": "eclora",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@10.0.0",
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @eclora/web --filter @eclora/api dev",
+    "dev:web": "pnpm --filter @eclora/web dev",
+    "dev:api": "pnpm --filter @eclora/api dev",
+    "build": "pnpm --recursive build",
+    "typecheck": "pnpm --recursive typecheck"
+  }
+}
