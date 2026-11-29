@@ -134,6 +134,124 @@ router.get("/me", requireAuth, async (request, response, next) => {
   }
 });
 
+
+router.get("/lessons/:slug/quiz", async (request, response, next) => {
+  try {
+    const quiz = await prisma.quiz.findFirst({
+      where: {
+        lesson: {
+          slug: request.params.slug,
+          status: "PUBLISHED",
+          universe: { isPublished: true },
+        },
+      },
+      select: {
+        id: true,
+        title: true,
+        questions: {
+          orderBy: { position: "asc" },
+          select: {
+            id: true,
+            prompt: true,
+            options: {
+              orderBy: { position: "asc" },
+              select: { id: true, label: true },
+            },
+          },
+        },
+      },
+    });
+
+    if (!quiz) {
+      response.status(404).json({ error: "Quiz introuvable." });
+      return;
+    }
+    response.json({ data: quiz });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.post("/lessons/:slug/quiz/answer", requireAuth, async (request, response, next) => {
+  try {
+    const { questionId, optionId } = request.body ?? {};
+    if (typeof questionId !== "string" || typeof optionId !== "string") {
+      response.status(400).json({ error: "Une question et une réponse sont nécessaires." });
+      return;
+    }
+
+    const option = await prisma.quizOption.findFirst({
+      where: {
+        id: optionId,
+        questionId,
+        question: {
+          quiz: {
+            lesson: {
+              slug: request.params.slug,
+              status: "PUBLISHED",
+              universe: { isPublished: true },
+            },
+          },
+        },
+      },
+      select: { isCorrect: true, feedback: true },
+    });
+
+    if (!option) {
+      response.status(404).json({ error: "Réponse introuvable pour cette question." });
+      return;
+    }
+
+    response.json({
+      data: {
+        isCorrect: option.isCorrect,
+        feedback: option.feedback,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.get("/me/progress", requireAuth, async (request, response, next) => {
+  try {
+    const progress = await prisma.lessonProgress.findMany({
+      where: { userId: request.authUser!.id },
+      orderBy: { updatedAt: "desc" },
+      select: {
+        startedAt: true,
+        completedAt: true,
+        lesson: {
+          select: { id: true, slug: true, title: true, summary: true },
+        },
+      },
+    });
+    response.json({ data: progress });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.patch("/me", requireAuth, async (request, response, next) => {
+  try {
+    const displayName = request.body?.displayName;
+    if (displayName !== undefined && (typeof displayName !== "string" || displayName.trim().length > 40)) {
+      response.status(400).json({ error: "Le nom affiché doit contenir au maximum 40 caractères." });
+      return;
+    }
+
+    const profile = await prisma.userProfile.upsert({
+      where: { id: request.authUser!.id },
+      create: { id: request.authUser!.id, displayName: typeof displayName === "string" ? displayName.trim() || null : null },
+      update: displayName === undefined ? {} : { displayName: displayName.trim() || null },
+      select: { id: true, displayName: true, createdAt: true, updatedAt: true },
+    });
+    response.json({ data: profile });
+  } catch (error) {
+    next(error);
+  }
+});
+
 router.post("/progress/lessons/:lessonId/start", requireAuth, async (request, response, next) => {
   try {
     const lesson = await prisma.lesson.findFirst({
