@@ -80,7 +80,9 @@ Vérifier :
 - espace membre : http://localhost:3000/espace
 - santé de l'API : http://localhost:4000/api/health
 
-Créer un compte de test avec une adresse e-mail que tu contrôles, confirmer l'adresse, puis tester la connexion, la déconnexion, l'export de tes données et la suppression d'un compte de test.
+Créer un compte de test avec une adresse e-mail que tu contrôles, confirmer l'adresse, puis tester la connexion, la déconnexion, le choix obligatoire de la tranche d'âge, les contenus filtrés, l'export de tes données et la suppression d'un compte de test.
+
+La tranche d'âge demandée après la première connexion est déclarative (13–15, 16–17 ou 18+). Aucune date de naissance complète n'est collectée. Cette étape adapte les contenus mais ne vérifie pas l'âge réel et ne remplace pas les obligations légales applicables aux mineures.
 
 ### Activer ton accès administratrice
 1. Créer et confirmer ton propre compte Éclora.
@@ -129,4 +131,4 @@ Le journal est désactivé par défaut. Son chiffrement actuel est effectué cô
 
 ## 7. Ce qui n'est pas encore activé
 
-À ce stade, l'inscription Supabase et les premières routes API sont préparées dans le code, mais l'intégration réelle dépend de la configuration des services. Le tableau de bord éditorial de base est accessible sur `/administration` après activation du rôle administratrice. Il permet de créer les univers, parcours et leçons, de téléverser des médias sur Cloudinary et de publier des contenus après les contrôles prévus. Les contrôles d'âge, la revue indépendante du chiffrement et la mise en service du journal, les paiements et le déploiement ne doivent pas être considérés comme opérationnels tant qu'ils n'ont pas été développés, configurés et testés. Consulter aussi `docs/securite-et-protection-mineures.md`.
+À ce stade, l'inscription Supabase et les premières routes API sont préparées dans le code, mais l'intégration réelle dépend de la configuration des services. Le tableau de bord éditorial de base est accessible sur `/administration` après activation du rôle administratrice. Il permet de créer les univers, parcours et leçons, de téléverser des médias sur Cloudinary et de publier des contenus après les contrôles prévus. La vérification d'âge, les règles pays par pays, le consentement parental lorsque requis, la revue indépendante du chiffrement et la mise en service du journal, les paiements et le déploiement ne doivent pas être considérés comme opérationnels tant qu'ils n'ont pas été développés, configurés et testés. Consulter aussi `docs/securite-et-protection-mineures.md`.
