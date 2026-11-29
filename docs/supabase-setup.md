@@ -35,7 +35,7 @@ Depuis le dossier backend :
 
 - `pnpm install` à la racine du dépôt.
 - `pnpm --filter @eclora/api db:generate`
-- `pnpm --filter @eclora/api db:migrate -- --name init`
+- `pnpm --filter @eclora/api db:migrate --name init`
 - `pnpm --filter @eclora/api db:seed`
 
 Le seed crée les cinq univers initiaux. Il ne crée aucun compte membre et ne publie pas de contenu sensible.
