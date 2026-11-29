@@ -52,8 +52,8 @@ export default function HomePage() {
           <a href="#approche">Notre approche</a>
           <a href="#commencer">Découvrir</a>
         </nav>
-        <Link className="header-link" href="/espace">
-          Voir l’espace membre <ArrowRight size={16} />
+        <Link className="header-link" href="/connexion">
+          Se connecter <ArrowRight size={16} />
         </Link>
       </header>
 
@@ -66,8 +66,8 @@ export default function HomePage() {
             l’on traverse et avancer, un petit pas après l’autre.
           </p>
           <div className="hero-actions">
-            <Link className="button button-dark" href="/espace">
-              Découvrir mon espace <ArrowRight size={17} />
+            <Link className="button button-dark" href="/connexion">
+              Créer mon espace <ArrowRight size={17} />
             </Link>
             <a className="text-link" href="#approche">
               Découvrir notre approche <ArrowDown size={15} />
@@ -140,8 +140,8 @@ export default function HomePage() {
         <p className="eyebrow">TON CHEMIN COMMENCE ICI</p>
         <h2>Pas besoin d'avoir<br />tout compris pour <em>commencer.</em></h2>
         <p>Explore, découvre, essaie. Le plus important, c'est d'avancer à ton rythme.</p>
-        <Link className="button button-light" href="/espace">
-          Entrer dans Éclora <ArrowRight size={17} />
+        <Link className="button button-light" href="/connexion">
+          Créer mon espace <ArrowRight size={17} />
         </Link>
       </section>
 
