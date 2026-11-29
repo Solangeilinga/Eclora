@@ -27,7 +27,7 @@ Source principale : décret de promulgation et loi n°037-2026/ALP publiés par 
 
 ## 3. Mode de test et conséquences pour Éclora
 
-Pendant les tests, les fonctionnalités et les contenus publiés ne sont pas filtrés selon l'âge déclaré. Aucune tranche d'âge n'est obligatoire pour utiliser l'espace membre. Ce choix est limité à l'environnement de test et ne constitue ni une conclusion juridique ni une autorisation d'ouverture publique aux mineures. Avant le lancement au Burkina Faso, les règles d'accès, de capacité, de consentement parental éventuel et de protection des données devront être validées par un juriste local.
+Pendant les tests, toutes les utilisatrices disposent des mêmes fonctionnalités, y compris le journal personnel, les parcours, les leçons et les quiz. Les contenus sont néanmoins personnalisés selon une tranche d'âge déclarative afin de proposer des sujets, exemples et quiz adaptés à chaque étape de vie. Cette déclaration ne constitue pas une vérification de l'âge et ne tranche pas les obligations juridiques applicables. Avant le lancement au Burkina Faso, les règles d'accès, de capacité, de consentement parental éventuel et de protection des données devront être validées par un juriste local.
 
 ## 4. Conséquences à traiter avant le lancement
 
