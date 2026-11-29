@@ -34,7 +34,7 @@ docs/           Architecture, security and product documentation
 
 ## Development status
 
-Project initialization. The first milestone is the foundation: workspace configuration, frontend shell, backend health endpoint, database schema baseline and security documentation.
+The technical foundation and first member-space prototype are in place. Supabase authentication, the Prisma data model, initial catalogue/profile/progress API routes and a frontend API client have been added. The member interface still contains preview content. The CMS, age-based access controls, persistent private journal, Cloudinary delivery, payments, production deployment and end-to-end tests remain to be completed. See [the implementation status](docs/etat-avancement.md) and [the owner setup guide](docs/guide-demarrage-proprietaire.md).
 
 ## Important
 
