@@ -5,6 +5,10 @@ import { prisma } from "./prisma.js";
 
 const router = Router();
 
+function routeParam(value: string | string[] | undefined): string {
+  return Array.isArray(value) ? value[0] ?? "" : value ?? "";
+}
+
 // Public catalogue: only content explicitly published by the editorial team.
 router.get("/universes", async (_request, response, next) => {
   try {
@@ -60,7 +64,7 @@ router.get("/journeys", async (_request, response, next) => {
 router.get("/journeys/:slug", async (request, response, next) => {
   try {
     const journey = await prisma.journey.findFirst({
-      where: { slug: request.params.slug, status: "PUBLISHED", universe: { isPublished: true } },
+      where: { slug: routeParam(request.params.slug), status: "PUBLISHED", universe: { isPublished: true } },
       select: {
         id: true,
         slug: true,
@@ -103,7 +107,7 @@ router.get("/lessons/:slug", async (request, response, next) => {
   try {
     const lesson = await prisma.lesson.findFirst({
       where: {
-        slug: request.params.slug,
+        slug: routeParam(request.params.slug),
         status: "PUBLISHED",
         sensitivity: "GENERAL",
         universe: { isPublished: true },
@@ -204,15 +208,15 @@ router.patch("/me/journal/:id", requireAuth, async (request, response, next) => 
     if (!key) { response.status(503).json({ error: "Le chiffrement du journal n’est pas configuré." }); return; }
     if (typeof content !== "string" || !content.trim() || content.length > 10000) { response.status(400).json({ error: "La note doit contenir entre 1 et 10 000 caractères." }); return; }
     const encrypted = encryptJournalContent(content, key);
-    const result = await prisma.journalEntry.updateMany({ where: { id: request.params.id, userId: request.authUser!.id }, data: encrypted });
+    const result = await prisma.journalEntry.updateMany({ where: { id: routeParam(request.params.id), userId: request.authUser!.id }, data: encrypted });
     if (result.count === 0) { response.status(404).json({ error: "Note introuvable." }); return; }
-    response.json({ data: { id: request.params.id } });
+    response.json({ data: { id: routeParam(request.params.id) } });
   } catch (error) { next(error); }
 });
 
 router.delete("/me/journal/:id", requireAuth, async (request, response, next) => {
   try {
-    const result = await prisma.journalEntry.deleteMany({ where: { id: request.params.id, userId: request.authUser!.id } });
+    const result = await prisma.journalEntry.deleteMany({ where: { id: routeParam(request.params.id), userId: request.authUser!.id } });
     if (result.count === 0) { response.status(404).json({ error: "Note introuvable." }); return; }
     response.status(204).end();
   } catch (error) { next(error); }
@@ -239,7 +243,7 @@ router.get("/lessons/:slug/quiz", async (request, response, next) => {
     const quiz = await prisma.quiz.findFirst({
       where: {
         lesson: {
-          slug: request.params.slug,
+          slug: routeParam(request.params.slug),
           status: "PUBLISHED",
           sensitivity: "GENERAL",
           universe: { isPublished: true },
@@ -287,7 +291,7 @@ router.post("/lessons/:slug/quiz/answer", requireAuth, async (request, response,
         question: {
           quiz: {
             lesson: {
-              slug: request.params.slug,
+              slug: routeParam(request.params.slug),
               status: "PUBLISHED",
               sensitivity: "GENERAL",
               universe: { isPublished: true },
@@ -356,7 +360,7 @@ router.patch("/me", requireAuth, async (request, response, next) => {
 router.post("/progress/lessons/:lessonId/start", requireAuth, async (request, response, next) => {
   try {
     const lesson = await prisma.lesson.findFirst({
-      where: { id: request.params.lessonId, status: "PUBLISHED", sensitivity: "GENERAL", universe: { isPublished: true } },
+      where: { id: routeParam(request.params.lessonId), status: "PUBLISHED", sensitivity: "GENERAL", universe: { isPublished: true } },
       select: { id: true },
     });
     if (!lesson) {
@@ -386,7 +390,7 @@ router.post("/progress/lessons/:lessonId/start", requireAuth, async (request, re
 router.post("/progress/lessons/:lessonId/complete", requireAuth, async (request, response, next) => {
   try {
     const lesson = await prisma.lesson.findFirst({
-      where: { id: request.params.lessonId, status: "PUBLISHED", sensitivity: "GENERAL", universe: { isPublished: true } },
+      where: { id: routeParam(request.params.lessonId), status: "PUBLISHED", sensitivity: "GENERAL", universe: { isPublished: true } },
       select: { id: true },
     });
     if (!lesson) {
