@@ -150,7 +150,7 @@ export default function AdministrationPage() {
       await apiRequest(path, { method: editingLessonId ? "PATCH" : "POST", body: JSON.stringify({ ...lessonForm, recommendedMinAge: lessonForm.recommendedMinAge === "" ? null : Number(lessonForm.recommendedMinAge), recommendedMaxAge: lessonForm.recommendedMaxAge === "" ? null : Number(lessonForm.recommendedMaxAge) }) });
       setMessage(editingLessonId ? "Leçon mise à jour." : "Leçon créée en brouillon.");
       setEditingLessonId(null);
-      setLessonForm((value) => ({ ...value, title: "", slug: "", summary: "", contentMarkdown: "" }));
+      setLessonForm((value) => ({ ...value, title: "", slug: "", summary: "", recommendedMinAge: "", recommendedMaxAge: "", contentMarkdown: "" }));
       await refresh();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Impossible d'enregistrer la leçon.");
