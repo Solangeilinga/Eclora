@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { createBrowserClient } from "@supabase/ssr";
+import { createBrowserClient } from "@supabase/ssr";\nimport Image from "next/image";
 import {
   ArrowRight, Bell, BookOpen, CalendarDays, Check, ChevronRight,
   CircleHelp, Compass, Flower2, Heart, Home, LockKeyhole, Menu,
@@ -265,7 +265,7 @@ export default function EspacePage() {
     <main className="member-shell">
       <aside className={`member-sidebar ${mobileMenu ? "is-open" : ""}`}>
         <div className="member-brand-row">
-          <a href="/" className="member-brand">éclora<span>.</span></a>
+          <a href="/" className="member-brand member-brand-lockup"><Image src="/eclora-symbol.svg" alt="" width={42} height={42} /><span>éclora<span>.</span></span></a>
           <button className="icon-button close-menu" onClick={() => setMobileMenu(false)} aria-label="Fermer le menu"><X size={19} /></button>
         </div>
         <div className="sidebar-label">TON ESPACE</div>
