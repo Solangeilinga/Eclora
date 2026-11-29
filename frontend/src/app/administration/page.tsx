@@ -319,7 +319,7 @@ export default function AdministrationPage() {
               </section>
 
               <section className="admin-panel admin-panel-wide">
-                <div className="admin-panel-title"><FilePlus2 size={18} /><div><h2>{editingLessonId ? "Modifier une leçon" : "Créer une leçon"}</h2><p>Un article, un exercice, une vidéo ou un audio. Les nouvelles leçons sont enregistrées en brouillon.</p></div></div>
+                <div className="admin-panel-title"><FilePlus2 size={18} /><div><h2>{editingLessonId ? "Modifier une leçon" : "Créer une leçon"}</h2><p>Un article, un exercice, une vidéo ou un audio. Les nouvelles leçons sont enregistrées en brouillon.</p></div>{editingLessonId && <button type="button" className="admin-cancel-edit" onClick={() => { setEditingLessonId(null); setLessonForm((value) => ({ ...value, title: "", slug: "", summary: "", contentMarkdown: "" })); }}><X size={14} /> Annuler</button>}</div>
                 <form onSubmit={(event) => void saveLesson(event)}>
                   <div className="admin-form-columns">
                     <label>Univers<select required value={lessonForm.universeId} onChange={(e) => setLessonForm({ ...lessonForm, universeId: e.target.value })}><option value="">Choisir un univers</option>{universes.map((u) => <option key={u.id} value={u.id}>{u.title}</option>)}</select></label>
