@@ -248,6 +248,51 @@ router.patch("/lessons/:id", async (request, response, next) => {
   } catch (error) { next(error); }
 });
 
+router.get("/assets", async (request, response, next) => {
+  try {
+    const lessonId = typeof request.query.lessonId === "string" ? request.query.lessonId : undefined;
+    const data = await prisma.contentAsset.findMany({
+      where: lessonId ? { lessonId } : {},
+      orderBy: { createdAt: "desc" },
+      select: { id: true, lessonId: true, mediaType: true, publicId: true, format: true, durationSec: true, altText: true, caption: true, transcript: true, createdAt: true },
+    });
+    response.json({ data });
+  } catch (error) { next(error); }
+});
+
+router.post("/assets", async (request, response, next) => {
+  try {
+    const body = request.body ?? {};
+    if (typeof body.lessonId !== "string" || typeof body.publicId !== "string" || !body.publicId.trim()) {
+      response.status(400).json({ error: "Leçon et identifiant du média requis." });
+      return;
+    }
+    const mediaMap: Record<string, "IMAGE" | "VIDEO" | "AUDIO"> = {
+      image: "IMAGE",
+      video: "VIDEO",
+      audio: "AUDIO",
+    };
+    const mediaType = mediaMap[body.mediaType];
+    if (!mediaType) { response.status(400).json({ error: "Type de média invalide." }); return; }
+    const lesson = await prisma.lesson.findUnique({ where: { id: body.lessonId }, select: { id: true } });
+    if (!lesson) { response.status(404).json({ error: "Leçon introuvable." }); return; }
+
+    const data = await prisma.contentAsset.create({
+      data: {
+        lessonId: lesson.id,
+        mediaType,
+        publicId: body.publicId.trim(),
+        format: typeof body.format === "string" ? body.format.slice(0, 20) : null,
+        durationSec: Number.isInteger(body.durationSec) && body.durationSec > 0 ? body.durationSec : null,
+        altText: typeof body.altText === "string" ? body.altText.trim().slice(0, 240) : null,
+        caption: typeof body.caption === "string" ? body.caption.trim().slice(0, 500) : null,
+        transcript: typeof body.transcript === "string" ? body.transcript.slice(0, 20000) : null,
+      },
+    });
+    response.status(201).json({ data });
+  } catch (error) { next(error); }
+});
+
 router.post("/media/signature", async (request, response) => {
   const mediaType = request.body?.mediaType;
   const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
