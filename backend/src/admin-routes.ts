@@ -308,7 +308,7 @@ router.patch("/lessons/:id", async (request, response, next) => {
     }
     if (body.recommendedMinAge !== undefined) data.recommendedMinAge = nextMinAge;
     if (body.recommendedMaxAge !== undefined) data.recommendedMaxAge = nextMaxAge;
-    const nextStatus = body.status ?? current.status;
+    let nextStatus = body.status ?? current.status;
     const nextSensitivity = body.sensitivity ?? current.sensitivity;
     const nextRequiresExpertReview = body.requiresExpertReview ?? current.requiresExpertReview;
     if (body.requiresExpertReview !== undefined) {
@@ -337,6 +337,10 @@ router.patch("/lessons/:id", async (request, response, next) => {
     const nextReviewerName = invalidatePreviousReview ? null : body.reviewedByName === undefined ? current.reviewedByName : body.reviewedByName;
     const nextReviewerQualification = invalidatePreviousReview ? null : body.reviewedByQualification === undefined ? current.reviewedByQualification : body.reviewedByQualification;
     if (invalidatePreviousReview) {
+      if (current.status === PublicationStatus.PUBLISHED && body.status === undefined) {
+        nextStatus = PublicationStatus.REVIEW;
+        data.status = PublicationStatus.REVIEW;
+      }
       data.reviewedAt = null;
       data.reviewedByName = null;
       data.reviewedByQualification = null;
