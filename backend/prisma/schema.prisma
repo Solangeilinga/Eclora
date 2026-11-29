@@ -8,6 +8,12 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
+enum AgeBand {
+  TEEN_13_15
+  TEEN_16_17
+  ADULT_18_PLUS
+}
+
 enum PublicationStatus {
   DRAFT
   REVIEW
@@ -168,6 +174,7 @@ model UserProfile {
   // are managed only by Supabase Auth and are never stored in this table.
   id          String           @id @db.Uuid
   displayName String?
+  ageBand     AgeBand?
   createdAt   DateTime         @default(now())
   updatedAt   DateTime         @updatedAt
   progress    LessonProgress[]
