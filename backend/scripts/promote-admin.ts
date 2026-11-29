@@ -1,6 +1,6 @@
 import "dotenv/config";
 
-const email = process.argv[2]?.trim().toLowerCase();
+const email = process.argv.slice(2).find((argument) => !argument.startsWith("-"))?.trim().toLowerCase();
 const supabaseUrl = process.env.SUPABASE_URL;
 const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
