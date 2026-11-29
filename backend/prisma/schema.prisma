@@ -175,6 +175,7 @@ model UserProfile {
   id          String           @id @db.Uuid
   displayName String?
   ageBand     AgeBand?
+  ageBandCorrectionUsedAt DateTime?
   createdAt   DateTime         @default(now())
   updatedAt   DateTime         @updatedAt
   progress    LessonProgress[]
