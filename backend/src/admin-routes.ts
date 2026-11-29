@@ -1,0 +1,269 @@
+import { createHash } from "node:crypto";
+import { Router } from "express";
+import { ContentType, Prisma, PublicationStatus, SensitivityLevel } from "@prisma/client";
+import { requireAdmin, requireAuth } from "./auth.js";
+import { prisma } from "./prisma.js";
+
+const router = Router();
+router.use(requireAuth, requireAdmin);
+
+const statuses = Object.values(PublicationStatus);
+const contentTypes = Object.values(ContentType);
+const sensitivities = Object.values(SensitivityLevel);
+
+function isSlug(value: unknown): value is string {
+  return typeof value === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
+}
+
+function requiredText(value: unknown, max = 180): value is string {
+  return typeof value === "string" && value.trim().length > 0 && value.trim().length <= max;
+}
+
+router.get("/universes", async (_request, response, next) => {
+  try {
+    const data = await prisma.universe.findMany({
+      orderBy: { position: "asc" },
+      include: { _count: { select: { journeys: true, lessons: true } } },
+    });
+    response.json({ data });
+  } catch (error) { next(error); }
+});
+
+router.post("/universes", async (request, response, next) => {
+  try {
+    const { slug, title, description, position } = request.body ?? {};
+    if (!isSlug(slug) || !requiredText(title, 100) || !requiredText(description, 500)) {
+      response.status(400).json({ error: "Slug, titre et description valides requis." });
+      return;
+    }
+    const data = await prisma.universe.create({
+      data: {
+        slug,
+        title: title.trim(),
+        description: description.trim(),
+        position: Number.isInteger(position) ? position : 0,
+      },
+    });
+    response.status(201).json({ data });
+  } catch (error) { next(error); }
+});
+
+router.patch("/universes/:id", async (request, response, next) => {
+  try {
+    const body = request.body ?? {};
+    const data: Prisma.UniverseUpdateInput = {};
+    if (body.slug !== undefined) {
+      if (!isSlug(body.slug)) { response.status(400).json({ error: "Slug invalide." }); return; }
+      data.slug = body.slug;
+    }
+    if (body.title !== undefined) {
+      if (!requiredText(body.title, 100)) { response.status(400).json({ error: "Titre invalide." }); return; }
+      data.title = body.title.trim();
+    }
+    if (body.description !== undefined) {
+      if (!requiredText(body.description, 500)) { response.status(400).json({ error: "Description invalide." }); return; }
+      data.description = body.description.trim();
+    }
+    if (body.position !== undefined) {
+      if (!Number.isInteger(body.position)) { response.status(400).json({ error: "Position invalide." }); return; }
+      data.position = body.position;
+    }
+    if (body.isPublished !== undefined) {
+      if (typeof body.isPublished !== "boolean") { response.status(400).json({ error: "isPublished doit être un booléen." }); return; }
+      data.isPublished = body.isPublished;
+    }
+    const result = await prisma.universe.update({ where: { id: request.params.id }, data });
+    response.json({ data: result });
+  } catch (error) { next(error); }
+});
+
+router.get("/journeys", async (_request, response, next) => {
+  try {
+    const data = await prisma.journey.findMany({
+      orderBy: [{ universe: { position: "asc" } }, { position: "asc" }],
+      include: { universe: { select: { id: true, title: true, slug: true } }, _count: { select: { lessons: true } } },
+    });
+    response.json({ data });
+  } catch (error) { next(error); }
+});
+
+router.post("/journeys", async (request, response, next) => {
+  try {
+    const body = request.body ?? {};
+    if (!isSlug(body.slug) || !requiredText(body.title, 120) || !requiredText(body.summary, 500) || typeof body.universeId !== "string") {
+      response.status(400).json({ error: "Slug, titre, résumé et univers requis." });
+      return;
+    }
+    const data = await prisma.journey.create({
+      data: {
+        slug: body.slug,
+        title: body.title.trim(),
+        summary: body.summary.trim(),
+        universe: { connect: { id: body.universeId } },
+        objective: typeof body.objective === "string" ? body.objective.trim().slice(0, 500) : null,
+        estimatedDays: Number.isInteger(body.estimatedDays) && body.estimatedDays > 0 ? body.estimatedDays : null,
+        position: Number.isInteger(body.position) ? body.position : 0,
+      },
+    });
+    response.status(201).json({ data });
+  } catch (error) { next(error); }
+});
+
+router.patch("/journeys/:id", async (request, response, next) => {
+  try {
+    const body = request.body ?? {};
+    const data: Prisma.JourneyUpdateInput = {};
+    if (body.slug !== undefined) {
+      if (!isSlug(body.slug)) { response.status(400).json({ error: "Slug invalide." }); return; }
+      data.slug = body.slug;
+    }
+    if (body.title !== undefined) {
+      if (!requiredText(body.title, 120)) { response.status(400).json({ error: "Titre invalide." }); return; }
+      data.title = body.title.trim();
+    }
+    if (body.summary !== undefined) {
+      if (!requiredText(body.summary, 500)) { response.status(400).json({ error: "Résumé invalide." }); return; }
+      data.summary = body.summary.trim();
+    }
+    if (body.objective !== undefined) data.objective = typeof body.objective === "string" ? body.objective.trim().slice(0, 500) : null;
+    if (body.estimatedDays !== undefined) data.estimatedDays = Number.isInteger(body.estimatedDays) && body.estimatedDays > 0 ? body.estimatedDays : null;
+    if (body.position !== undefined) {
+      if (!Number.isInteger(body.position)) { response.status(400).json({ error: "Position invalide." }); return; }
+      data.position = body.position;
+    }
+    if (body.status !== undefined) {
+      if (!statuses.includes(body.status)) { response.status(400).json({ error: "Statut invalide." }); return; }
+      data.status = body.status as PublicationStatus;
+    }
+    if (body.universeId !== undefined) {
+      if (typeof body.universeId !== "string") { response.status(400).json({ error: "Univers invalide." }); return; }
+      data.universe = { connect: { id: body.universeId } };
+    }
+    const result = await prisma.journey.update({ where: { id: request.params.id }, data });
+    response.json({ data: result });
+  } catch (error) { next(error); }
+});
+
+router.get("/lessons", async (_request, response, next) => {
+  try {
+    const data = await prisma.lesson.findMany({
+      orderBy: [{ universe: { position: "asc" } }, { updatedAt: "desc" }],
+      include: { universe: { select: { id: true, title: true, slug: true } }, _count: { select: { assets: true, progress: true } } },
+    });
+    response.json({ data });
+  } catch (error) { next(error); }
+});
+
+router.post("/lessons", async (request, response, next) => {
+  try {
+    const body = request.body ?? {};
+    if (!isSlug(body.slug) || !requiredText(body.title, 140) || !requiredText(body.summary, 600) || typeof body.universeId !== "string") {
+      response.status(400).json({ error: "Slug, titre, résumé et univers requis." });
+      return;
+    }
+    if (body.contentType !== undefined && !contentTypes.includes(body.contentType)) {
+      response.status(400).json({ error: "Type de contenu invalide." });
+      return;
+    }
+    if (body.sensitivity !== undefined && !sensitivities.includes(body.sensitivity)) {
+      response.status(400).json({ error: "Niveau de sensibilité invalide." });
+      return;
+    }
+    const data = await prisma.lesson.create({
+      data: {
+        slug: body.slug,
+        title: body.title.trim(),
+        summary: body.summary.trim(),
+        universe: { connect: { id: body.universeId } },
+        contentMarkdown: typeof body.contentMarkdown === "string" ? body.contentMarkdown : null,
+        contentType: (body.contentType as ContentType) ?? ContentType.ARTICLE,
+        sensitivity: (body.sensitivity as SensitivityLevel) ?? SensitivityLevel.GENERAL,
+        estimatedMinutes: Number.isInteger(body.estimatedMinutes) && body.estimatedMinutes > 0 ? body.estimatedMinutes : null,
+        recommendedMinAge: Number.isInteger(body.recommendedMinAge) ? body.recommendedMinAge : null,
+        recommendedMaxAge: Number.isInteger(body.recommendedMaxAge) ? body.recommendedMaxAge : null,
+      },
+    });
+    response.status(201).json({ data });
+  } catch (error) { next(error); }
+});
+
+router.patch("/lessons/:id", async (request, response, next) => {
+  try {
+    const body = request.body ?? {};
+    const current = await prisma.lesson.findUnique({ where: { id: request.params.id }, select: { sensitivity: true, reviewedAt: true } });
+    if (!current) { response.status(404).json({ error: "Leçon introuvable." }); return; }
+
+    const data: Prisma.LessonUpdateInput = {};
+    if (body.slug !== undefined) {
+      if (!isSlug(body.slug)) { response.status(400).json({ error: "Slug invalide." }); return; }
+      data.slug = body.slug;
+    }
+    if (body.title !== undefined) {
+      if (!requiredText(body.title, 140)) { response.status(400).json({ error: "Titre invalide." }); return; }
+      data.title = body.title.trim();
+    }
+    if (body.summary !== undefined) {
+      if (!requiredText(body.summary, 600)) { response.status(400).json({ error: "Résumé invalide." }); return; }
+      data.summary = body.summary.trim();
+    }
+    if (body.contentMarkdown !== undefined) data.contentMarkdown = typeof body.contentMarkdown === "string" ? body.contentMarkdown : null;
+    if (body.contentType !== undefined) {
+      if (!contentTypes.includes(body.contentType)) { response.status(400).json({ error: "Type de contenu invalide." }); return; }
+      data.contentType = body.contentType as ContentType;
+    }
+    if (body.sensitivity !== undefined) {
+      if (!sensitivities.includes(body.sensitivity)) { response.status(400).json({ error: "Niveau de sensibilité invalide." }); return; }
+      data.sensitivity = body.sensitivity as SensitivityLevel;
+    }
+    if (body.estimatedMinutes !== undefined) data.estimatedMinutes = Number.isInteger(body.estimatedMinutes) && body.estimatedMinutes > 0 ? body.estimatedMinutes : null;
+    if (body.recommendedMinAge !== undefined) data.recommendedMinAge = Number.isInteger(body.recommendedMinAge) ? body.recommendedMinAge : null;
+    if (body.recommendedMaxAge !== undefined) data.recommendedMaxAge = Number.isInteger(body.recommendedMaxAge) ? body.recommendedMaxAge : null;
+    if (body.status !== undefined) {
+      if (!statuses.includes(body.status)) { response.status(400).json({ error: "Statut invalide." }); return; }
+      const nextSensitivity = body.sensitivity ?? current.sensitivity;
+      const reviewedAt = body.reviewedAt ? new Date(body.reviewedAt) : current.reviewedAt;
+      if (body.status === PublicationStatus.PUBLISHED && nextSensitivity !== SensitivityLevel.GENERAL && !reviewedAt) {
+        response.status(422).json({ error: "Un contenu personnel ou sensible doit être revu avant publication." });
+        return;
+      }
+      data.status = body.status as PublicationStatus;
+    }
+    if (body.reviewedAt !== undefined) {
+      const reviewedAt = body.reviewedAt === null ? null : new Date(body.reviewedAt);
+      if (reviewedAt && Number.isNaN(reviewedAt.getTime())) { response.status(400).json({ error: "Date de revue invalide." }); return; }
+      data.reviewedAt = reviewedAt;
+    }
+    if (body.universeId !== undefined) {
+      if (typeof body.universeId !== "string") { response.status(400).json({ error: "Univers invalide." }); return; }
+      data.universe = { connect: { id: body.universeId } };
+    }
+    const result = await prisma.lesson.update({ where: { id: request.params.id }, data });
+    response.json({ data: result });
+  } catch (error) { next(error); }
+});
+
+router.post("/media/signature", async (request, response) => {
+  const mediaType = request.body?.mediaType;
+  const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
+  const apiKey = process.env.CLOUDINARY_API_KEY;
+  const apiSecret = process.env.CLOUDINARY_API_SECRET;
+
+  if (!["image", "video", "audio"].includes(mediaType)) {
+    response.status(400).json({ error: "Type de média invalide." });
+    return;
+  }
+  if (!cloudName || !apiKey || !apiSecret) {
+    response.status(503).json({ error: "Cloudinary n'est pas encore configuré." });
+    return;
+  }
+
+  const resourceType = mediaType === "image" ? "image" : "video";
+  const timestamp = Math.floor(Date.now() / 1000);
+  const params = { folder: "eclora/lessons", timestamp };
+  const toSign = Object.entries(params).sort(([a], [b]) => a.localeCompare(b)).map(([key, value]) => `${key}=${value}`).join("&");
+  const signature = createHash("sha1").update(toSign + apiSecret).digest("hex");
+
+  response.json({ data: { cloudName, apiKey, timestamp, folder: params.folder, resourceType, signature } });
+});
+
+export { router as adminRouter };
