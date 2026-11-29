@@ -171,6 +171,20 @@ model UserProfile {
   createdAt   DateTime         @default(now())
   updatedAt   DateTime         @updatedAt
   progress    LessonProgress[]
+  journalEntries JournalEntry[]
+}
+
+model JournalEntry {
+  id               String      @id @default(cuid())
+  userId           String      @db.Uuid
+  user             UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  encryptedContent String      @db.Text
+  iv               String      @db.VarChar(32)
+  authTag           String      @db.VarChar(32)
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  @@index([userId, updatedAt])
 }
 
 model LessonProgress {
