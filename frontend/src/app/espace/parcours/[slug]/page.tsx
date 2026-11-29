@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, BookOpen, Clock3, Flower2, Sparkles } from "lucide-react";
 import { apiRequest } from "@/lib/api";
-import "../contenu.css";
+import "../../contenu.css";
 
 type JourneyDetail = {
   id: string;
