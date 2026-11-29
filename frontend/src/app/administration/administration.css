@@ -42,3 +42,9 @@
 
 .admin-edit-lesson,.admin-cancel-edit{display:inline-flex;align-items:center;gap:6px;border:1px solid #eadde3;background:#fff;border-radius:8px;padding:8px 10px;color:#754052;font:600 10px "DM Sans",sans-serif;cursor:pointer}
 .admin-cancel-edit{margin-left:auto}
+
+.admin-quiz-option{grid-template-columns:minmax(0,1fr) auto auto}
+.admin-remove-option{width:28px;height:28px;border:1px solid #eadde3;border-radius:7px;background:#fff;color:#a13d55;font-size:18px;line-height:1;cursor:pointer}
+.admin-remove-option:disabled{opacity:.25;cursor:not-allowed}
+.admin-quiz-form select:disabled{background:#f8f0f3;color:#806C78;cursor:not-allowed}
+@media(max-width:560px){.admin-quiz-option{grid-template-columns:1fr auto}.admin-quiz-option>label{grid-column:1}.admin-remove-option{grid-column:2;grid-row:1}}
