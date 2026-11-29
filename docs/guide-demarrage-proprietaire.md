@@ -1,0 +1,97 @@
+# Guide de mise en route — Éclora
+
+Ce guide liste uniquement les actions qui nécessitent l'intervention de la propriétaire du projet. Les modifications de code réalisables directement dans le dépôt sont prises en charge séparément.
+
+## 1. Comptes et services à créer
+
+### Supabase
+1. Créer un projet Supabase dans le tableau de bord.
+2. Choisir une région adaptée aux utilisatrices ciblées et conserver la région choisie dans la documentation du projet.
+3. Dans Project Settings → API, récupérer :
+   - Project URL ;
+   - anon/public key.
+4. Dans Project Settings → Database, récupérer les chaînes de connexion PostgreSQL :
+   - une connexion adaptée au runtime (pooler si nécessaire) pour `DATABASE_URL` ;
+   - une connexion directe pour `DIRECT_URL`.
+5. Dans Authentication → URL Configuration, ajouter :
+   - Site URL : URL locale pendant le développement ;
+   - Redirect URL : `http://localhost:3000/auth/callback`.
+6. Dans Authentication → Providers → Email, configurer la confirmation d'adresse e-mail et personnaliser le message de confirmation.
+7. Ne pas désactiver la confirmation d'e-mail pour un lancement public.
+
+### Cloudinary
+1. Créer un compte Cloudinary.
+2. Dans le tableau de bord, relever le cloud name, l'API key et l'API secret.
+3. Garder l'API secret exclusivement côté serveur.
+4. Ne jamais placer l'API secret dans une variable `NEXT_PUBLIC_*` ni dans le frontend.
+
+## 2. Préparer les variables locales
+
+À la racine du dépôt, installer Node.js 20.9+ et pnpm 10+.
+
+Créer `frontend/.env.local` à partir de `frontend/.env.example` et renseigner :
+- `NEXT_PUBLIC_API_URL=http://localhost:4000`
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+
+Créer `backend/.env` à partir de `backend/.env.example` et renseigner :
+- `PORT=4000`
+- `FRONTEND_URL=http://localhost:3000`
+- `SUPABASE_URL`
+- `SUPABASE_ANON_KEY`
+- `DATABASE_URL`
+- `DIRECT_URL`
+- `CLOUDINARY_CLOUD_NAME`
+- `CLOUDINARY_API_KEY`
+- `CLOUDINARY_API_SECRET`
+
+Le secret JWT historique n'est à renseigner que si le projet Supabase utilise encore la signature HS256 et que le backend en a besoin. Ne pas inventer cette valeur.
+
+Ne jamais envoyer ces secrets dans un message, une capture d'écran ou un commit Git.
+
+## 3. Installer et initialiser
+
+Depuis la racine du dépôt :
+
+```bash
+pnpm install
+pnpm --filter @eclora/api db:generate
+pnpm --filter @eclora/api db:migrate -- --name init
+pnpm --filter @eclora/api db:seed
+```
+
+Si la commande de migration échoue, conserver le message d'erreur complet sans publier de secrets. Ne pas supprimer la base pour contourner une erreur.
+
+## 4. Démarrer et vérifier
+
+Dans un terminal :
+
+```bash
+pnpm dev
+```
+
+Vérifier :
+- frontend : http://localhost:3000
+- connexion : http://localhost:3000/connexion
+- espace membre : http://localhost:3000/espace
+- santé de l'API : http://localhost:4000/api/health
+
+Créer un compte de test avec une adresse e-mail que tu contrôles, confirmer l'adresse, puis tester la connexion et la déconnexion.
+
+## 5. Avant toute mise en ligne
+
+- Choisir l'hébergeur du backend et créer son service.
+- Déployer le frontend sur Vercel et le backend sur un hébergeur Node compatible.
+- Ajouter toutes les variables d'environnement dans les tableaux de bord des hébergeurs.
+- Mettre à jour les URL Supabase autorisées avec les domaines de production.
+- Configurer HTTPS et un domaine personnalisé si souhaité.
+- Configurer les sauvegardes PostgreSQL et tester une restauration.
+- Vérifier les journaux, alertes et limites de coûts.
+- Faire examiner les textes sensibles par des professionnelles qualifiées.
+- Faire valider les règles de protection des mineures, le consentement parental lorsque requis, la confidentialité, les durées de conservation et les obligations légales dans les pays ciblés.
+- Tester les parcours d'inscription, de suppression de compte, d'accès aux données et de signalement.
+- Ne pas ouvrir publiquement les fonctions de journal intime ou de contenus sensibles tant que leurs règles de confidentialité et leur sécurité n'ont pas été validées.
+
+## 6. Ce qui n'est pas encore activé
+
+À ce stade, l'inscription Supabase et les premières routes API sont préparées dans le code, mais l'intégration réelle dépend de la configuration des services. Les contenus éditoriaux, le CMS, la sauvegarde du journal, les paiements et le déploiement ne doivent pas être considérés comme opérationnels tant qu'ils n'ont pas été développés, configurés et testés.
