@@ -147,7 +147,10 @@ export default function HomePage() {
       </section>
 
       <footer className="site-footer">
-        <Link className="brand brand-lockup" href="/">\n          <Image src="/eclora-symbol.svg" alt="" width={34} height={34} />\n          <span>éclora<span className="brand-dot">.</span></span>\n        </Link>
+        <Link className="brand brand-lockup" href="/">
+          <Image src="/eclora-symbol.svg" alt="" width={34} height={34} />
+          <span>éclora<span className="brand-dot">.</span></span>
+        </Link>
         <p>Un espace pour grandir en confiance.</p>
         <span>© {new Date().getFullYear()} Éclora</span>
       </footer>
