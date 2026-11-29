@@ -118,6 +118,7 @@ model ContentAsset {
   provider     String    @default("cloudinary")
   publicId     String
   format       String?
+  version      Int?
   durationSec  Int?
   altText      String?
   caption      String?
