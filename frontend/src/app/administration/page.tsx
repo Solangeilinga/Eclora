@@ -9,7 +9,7 @@ import "./administration.css";
 
 type Universe = { id: string; slug: string; title: string; description: string; isPublished?: boolean };
 type Journey = { id: string; slug: string; title: string; summary: string; status: string; universe: { id: string; title: string }; lessons: { lessonId: string; position: number }[] };
-type Lesson = { id: string; slug: string; title: string; summary: string; status: string; sensitivity: string; contentType: string; contentMarkdown?: string | null; recommendedMinAge?: number | null; recommendedMaxAge?: number | null; universe: { id: string; title: string } };
+type Lesson = { id: string; slug: string; title: string; summary: string; status: string; sensitivity: string; contentType: string; contentMarkdown?: string | null; recommendedMinAge?: number | null; recommendedMaxAge?: number | null; reviewedAt?: string | null; reviewedByName?: string | null; reviewedByQualification?: string | null; reviewNotes?: string | null; universe: { id: string; title: string } };
 type AdminQuiz = { id: string; title: string; lessonId: string; lesson: { title: string; slug: string; universe: { title: string } }; questions: { id: string; prompt: string; options: { id: string; label: string; isCorrect: boolean; feedback: string | null }[] }[] };
 type QuizDraftQuestion = { prompt: string; options: { label: string; isCorrect: boolean; feedback: string }[] };
 type UploadSignature = { cloudName: string; apiKey: string; timestamp: number; folder: string; resourceType: string; signature: string };
@@ -26,6 +26,7 @@ export default function AdministrationPage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [reviewChecks, setReviewChecks] = useState<Record<string, boolean>>({});
+  const [reviewDetails, setReviewDetails] = useState<Record<string, { name: string; qualification: string; notes: string }>>({});
   const [journeyLessonSelections, setJourneyLessonSelections] = useState<Record<string, string[]>>({});
   const [universeForm, setUniverseForm] = useState({ title: "", slug: "", description: "" });
   const [journeyForm, setJourneyForm] = useState({ title: "", slug: "", summary: "", universeId: "", estimatedDays: "7" });
@@ -160,7 +161,8 @@ export default function AdministrationPage() {
 
   async function publishLesson(lesson: Lesson) {
     const needsReview = lesson.sensitivity !== "GENERAL";
-    if (needsReview && !reviewChecks[lesson.id]) return;
+    const review = reviewDetails[lesson.id] ?? { name: "", qualification: "", notes: "" };
+    if (needsReview && (!reviewChecks[lesson.id] || !review.name.trim() || !review.qualification.trim())) return;
     setSaving(true);
     setError("");
     setMessage("");
@@ -169,7 +171,7 @@ export default function AdministrationPage() {
         method: "PATCH",
         body: JSON.stringify({
           status: "PUBLISHED",
-          ...(needsReview ? { reviewedAt: new Date().toISOString() } : {}),
+          ...(needsReview ? { reviewedAt: new Date().toISOString(), reviewedByName: review.name, reviewedByQualification: review.qualification, reviewNotes: review.notes } : {}),
         }),
       });
       setMessage("Le contenu a été publié.");
@@ -421,8 +423,13 @@ export default function AdministrationPage() {
                     <label className="admin-upload"><UploadCloud size={15} /> Vidéo<input type="file" accept="video/*" disabled={saving} onChange={(e) => void uploadMedia(e.target.files?.[0], lesson, "video")} /></label>
                     <label className="admin-upload"><UploadCloud size={15} /> Audio<input type="file" accept="audio/*" disabled={saving} onChange={(e) => void uploadMedia(e.target.files?.[0], lesson, "audio")} /></label>
                     {lesson.status !== "PUBLISHED" && <div className="admin-publish">
-                      {lesson.sensitivity !== "GENERAL" && <label><input type="checkbox" checked={!!reviewChecks[lesson.id]} onChange={(e) => setReviewChecks((value) => ({ ...value, [lesson.id]: e.target.checked }))} /> La revue professionnelle a été effectuée</label>}
-                      <button onClick={() => void publishLesson(lesson)} disabled={saving || (lesson.sensitivity !== "GENERAL" && !reviewChecks[lesson.id])}>Publier</button>
+                      {lesson.sensitivity !== "GENERAL" && <div className="admin-review-fields">
+                         <label>Nom de la personne ayant relu<input type="text" maxLength={120} value={(reviewDetails[lesson.id] ?? { name: "", qualification: "", notes: "" }).name} onChange={(e) => setReviewDetails((value) => ({ ...value, [lesson.id]: { ...(value[lesson.id] ?? { name: "", qualification: "", notes: "" }), name: e.target.value } }))} placeholder="Nom et prénom" /></label>
+                         <label>Qualification professionnelle<input type="text" maxLength={160} value={(reviewDetails[lesson.id] ?? { name: "", qualification: "", notes: "" }).qualification} onChange={(e) => setReviewDetails((value) => ({ ...value, [lesson.id]: { ...(value[lesson.id] ?? { name: "", qualification: "", notes: "" }), qualification: e.target.value } }))} placeholder="Ex. sage-femme diplômée d’État" /></label>
+                         <label>Notes de revue (facultatif)<textarea rows={2} maxLength={2000} value={(reviewDetails[lesson.id] ?? { name: "", qualification: "", notes: "" }).notes} onChange={(e) => setReviewDetails((value) => ({ ...value, [lesson.id]: { ...(value[lesson.id] ?? { name: "", qualification: "", notes: "" }), notes: e.target.value } }))} placeholder="Points vérifiés, réserves, date de prochaine révision…" /></label>
+                         <label><input type="checkbox" checked={!!reviewChecks[lesson.id]} onChange={(e) => setReviewChecks((value) => ({ ...value, [lesson.id]: e.target.checked }))} /> Je confirme que cette personne a réellement relu et validé le contenu</label>
+                       </div>}
+                      <button onClick={() => void publishLesson(lesson)} disabled={saving || (lesson.sensitivity !== "GENERAL" && (!reviewChecks[lesson.id] || !(reviewDetails[lesson.id]?.name ?? "").trim() || !(reviewDetails[lesson.id]?.qualification ?? "").trim()))}>Publier</button>
                     </div>}
                   </div>
                 </article>)}
