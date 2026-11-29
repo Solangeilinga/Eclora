@@ -1,0 +1,185 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PublicationStatus {
+  DRAFT
+  REVIEW
+  APPROVED
+  PUBLISHED
+  ARCHIVED
+}
+
+enum ContentType {
+  ARTICLE
+  VIDEO
+  AUDIO
+  EXERCISE
+}
+
+enum SensitivityLevel {
+  GENERAL
+  PERSONAL
+  SENSITIVE
+}
+
+enum MediaType {
+  IMAGE
+  VIDEO
+  AUDIO
+  DOCUMENT
+}
+
+model Universe {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  description String
+  coverAssetId String?
+  position    Int      @default(0)
+  isPublished Boolean  @default(false)
+  journeys    Journey[]
+  lessons     Lesson[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isPublished, position])
+}
+
+model Journey {
+  id                String            @id @default(cuid())
+  slug              String            @unique
+  title             String
+  summary           String
+  objective         String?
+  estimatedDays     Int?
+  recommendedMinAge Int?
+  recommendedMaxAge Int?
+  status            PublicationStatus @default(DRAFT)
+  position          Int               @default(0)
+  universeId        String
+  universe          Universe          @relation(fields: [universeId], references: [id], onDelete: Restrict)
+  lessons           JourneyLesson[]
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  @@index([status, position])
+  @@index([universeId])
+}
+
+model Lesson {
+  id                String            @id @default(cuid())
+  slug              String            @unique
+  title             String
+  summary           String
+  contentMarkdown   String?
+  contentType       ContentType       @default(ARTICLE)
+  sensitivity       SensitivityLevel  @default(GENERAL)
+  recommendedMinAge Int?
+  recommendedMaxAge Int?
+  estimatedMinutes  Int?
+  status            PublicationStatus @default(DRAFT)
+  universeId        String
+  universe          Universe          @relation(fields: [universeId], references: [id], onDelete: Restrict)
+  journeyLinks      JourneyLesson[]
+  assets            ContentAsset[]
+  quiz              Quiz?
+  progress           LessonProgress[]
+  reviewedAt        DateTime?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  @@index([status, universeId])
+}
+
+model JourneyLesson {
+  journeyId String
+  lessonId  String
+  position  Int
+  journey   Journey @relation(fields: [journeyId], references: [id], onDelete: Cascade)
+  lesson    Lesson  @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@id([journeyId, lessonId])
+  @@unique([journeyId, position])
+  @@index([lessonId])
+}
+
+model ContentAsset {
+  id           String    @id @default(cuid())
+  lessonId     String?
+  lesson       Lesson?   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  mediaType    MediaType
+  provider     String    @default("cloudinary")
+  publicId     String
+  format       String?
+  durationSec  Int?
+  altText      String?
+  caption      String?
+  transcript   String?
+  position     Int       @default(0)
+  createdAt    DateTime  @default(now())
+
+  @@index([lessonId, position])
+  @@unique([provider, publicId])
+}
+
+model Quiz {
+  id        String         @id @default(cuid())
+  lessonId  String         @unique
+  lesson    Lesson         @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  title     String
+  questions QuizQuestion[]
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+}
+
+model QuizQuestion {
+  id        String       @id @default(cuid())
+  quizId    String
+  quiz      Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  prompt    String
+  position  Int          @default(0)
+  options   QuizOption[]
+
+  @@index([quizId, position])
+}
+
+model QuizOption {
+  id         String       @id @default(cuid())
+  questionId String
+  question   QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  label      String
+  isCorrect  Boolean      @default(false)
+  feedback   String?
+  position   Int          @default(0)
+
+  @@index([questionId, position])
+}
+
+model UserProfile {
+  // This UUID is the user's Supabase Auth ID. Passwords and auth credentials
+  // are managed only by Supabase Auth and are never stored in this table.
+  id          String           @id @db.Uuid
+  displayName String?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  progress    LessonProgress[]
+}
+
+model LessonProgress {
+  id          String      @id @default(cuid())
+  userId      String      @db.Uuid
+  user        UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId    String
+  lesson      Lesson      @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  startedAt   DateTime    @default(now())
+  completedAt DateTime?
+
+  @@unique([userId, lessonId])
+  @@index([userId, completedAt])
+}
