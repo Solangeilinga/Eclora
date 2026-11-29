@@ -87,7 +87,7 @@ Après avoir démarré le projet, connecté Supabase et activé ton rôle admini
 1. Ouvrir `http://localhost:3000/administration`.
 2. Les cinq univers de départ sont déjà créés par le script de seed.
 3. Créer une leçon dans le bon univers. Elle est enregistrée en brouillon.
-4. Ajouter le texte et, si nécessaire, une image, une vidéo ou un piste audio. Les médias téléversés sont publics et sont donc limités aux leçons de sensibilité GENERAL.
+4. Ajouter le texte et, si nécessaire, une image, une vidéo ou une piste audio. Les médias téléversés sont publics et sont donc limités aux leçons de sensibilité GENERAL.
 5. Créer un parcours dans le même univers.
 6. Dans la liste des parcours, ouvrir « Associer les leçons » et sélectionner les étapes dans l'ordre souhaité.
 7. Publier d'abord les leçons générales, puis publier le parcours. Un parcours ne peut pas être publié sans au moins une leçon générale publiée.
