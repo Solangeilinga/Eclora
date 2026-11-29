@@ -8,8 +8,8 @@ import { apiRequest } from "@/lib/api";
 import "./administration.css";
 
 type Universe = { id: string; slug: string; title: string; description: string; isPublished?: boolean };
-type Journey = { id: string; slug: string; title: string; summary: string; status: string; universe: { title: string } };
-type Lesson = { id: string; slug: string; title: string; summary: string; status: string; sensitivity: string; contentType: string; universe: { title: string } };
+type Journey = { id: string; slug: string; title: string; summary: string; status: string; universe: { id: string; title: string }; lessons: { lessonId: string; position: number }[] };
+type Lesson = { id: string; slug: string; title: string; summary: string; status: string; sensitivity: string; contentType: string; universe: { id: string; title: string } };
 type UploadSignature = { cloudName: string; apiKey: string; timestamp: number; folder: string; resourceType: string; signature: string };
 
 export default function AdministrationPage() {
@@ -21,6 +21,7 @@ export default function AdministrationPage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [reviewChecks, setReviewChecks] = useState<Record<string, boolean>>({});
+  const [journeyLessonSelections, setJourneyLessonSelections] = useState<Record<string, string[]>>({});
   const [universeForm, setUniverseForm] = useState({ title: "", slug: "", description: "" });
   const [journeyForm, setJourneyForm] = useState({ title: "", slug: "", summary: "", universeId: "", estimatedDays: "7" });
   const [lessonForm, setLessonForm] = useState({ title: "", slug: "", summary: "", universeId: "", contentType: "ARTICLE", sensitivity: "GENERAL", contentMarkdown: "" });
@@ -36,6 +37,7 @@ export default function AdministrationPage() {
       setUniverses(nextUniverses);
       setJourneys(nextJourneys);
       setLessons(nextLessons);
+      setJourneyLessonSelections(Object.fromEntries(nextJourneys.map((journey) => [journey.id, journey.lessons.map((item) => item.lessonId)])));
       if (!journeyForm.universeId && nextUniverses[0]) setJourneyForm((value) => ({ ...value, universeId: nextUniverses[0].id }));
       if (!lessonForm.universeId && nextUniverses[0]) setLessonForm((value) => ({ ...value, universeId: nextUniverses[0].id }));
     } catch (caught) {
@@ -93,6 +95,25 @@ export default function AdministrationPage() {
       await refresh();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Mise à jour impossible.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function saveJourneyLessons(journey: Journey) {
+    setSaving(true);
+    setError("");
+    setMessage("");
+    try {
+      const lessonIds = journeyLessonSelections[journey.id] ?? [];
+      await apiRequest("/admin/journeys/" + journey.id + "/lessons", {
+        method: "PUT",
+        body: JSON.stringify({ lessonIds }),
+      });
+      setMessage("Les étapes du parcours ont été enregistrées.");
+      await refresh();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Impossible d'enregistrer les étapes.");
     } finally {
       setSaving(false);
     }
@@ -250,7 +271,17 @@ export default function AdministrationPage() {
               <section className="admin-panel">
                 <div className="admin-panel-title"><BookOpen size={18} /><div><h2>Parcours</h2><p>Publie les parcours prêts à être proposés.</p></div></div>
                 <div className="admin-simple-list">
-                  {journeys.map((journey) => <div className="admin-simple-row" key={journey.id}><div><strong>{journey.title}</strong><small>{journey.universe.title} · {journey.status}</small></div><button onClick={() => void toggleJourney(journey)} disabled={saving}>{journey.status === "PUBLISHED" ? "Brouillon" : "Publier"}</button></div>)}
+                  {journeys.map((journey) => <div className="admin-journey-row" key={journey.id}>
+                    <div className="admin-simple-row"><div><strong>{journey.title}</strong><small>{journey.universe.title} · {journey.status}</small></div><button onClick={() => void toggleJourney(journey)} disabled={saving}>{journey.status === "PUBLISHED" ? "Brouillon" : "Publier"}</button></div>
+                    <details className="admin-journey-steps">
+                      <summary>Associer les leçons ({(journeyLessonSelections[journey.id] ?? []).length})</summary>
+                      <div className="admin-lesson-checks">
+                        {lessons.filter((lesson) => lesson.universe.id === journey.universe.id).map((lesson) => <label key={lesson.id}><input type="checkbox" checked={(journeyLessonSelections[journey.id] ?? []).includes(lesson.id)} onChange={(event) => setJourneyLessonSelections((value) => ({ ...value, [journey.id]: event.target.checked ? [...(value[journey.id] ?? []), lesson.id] : (value[journey.id] ?? []).filter((id) => id !== lesson.id) }))} /> <span>{lesson.title}<small>{lesson.status}</small></span></label>)}
+                        {lessons.filter((lesson) => lesson.universe.id === journey.universe.id).length === 0 && <p>Aucune leçon dans cet univers.</p>}
+                      </div>
+                      <button className="admin-save-steps" onClick={() => void saveJourneyLessons(journey)} disabled={saving}>Enregistrer les étapes</button>
+                    </details>
+                  </div>)}
                   {journeys.length === 0 && <p className="admin-empty">Aucun parcours créé.</p>}
                 </div>
               </section>
