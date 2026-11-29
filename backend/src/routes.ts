@@ -94,7 +94,7 @@ router.get("/journeys", requireAuth, requireAgeBand, async (request, response, n
         summary: true,
         estimatedDays: true,
         universe: { select: { slug: true, title: true } },
-        _count: { select: { lessons: { where: { lesson: { status: "PUBLISHED", sensitivity: "GENERAL" } } } } },
+        _count: { select: { lessons: { where: { lesson: { status: "PUBLISHED", sensitivity: "GENERAL", ...ageRangeFilter(request.memberAgeBand!) } } } } },
       },
     });
     response.json({ data: journeys });
@@ -116,7 +116,7 @@ router.get("/journeys/:slug", requireAuth, requireAgeBand, async (request, respo
         estimatedDays: true,
         universe: { select: { slug: true, title: true } },
         lessons: {
-          where: { lesson: { status: "PUBLISHED", sensitivity: "GENERAL" } },
+          where: { lesson: { status: "PUBLISHED", sensitivity: "GENERAL", ...ageRangeFilter(request.memberAgeBand!) } },
           orderBy: { position: "asc" },
           select: {
             position: true,
@@ -364,7 +364,7 @@ router.get("/lessons/:slug/quiz", requireAuth, requireAgeBand, async (request, r
           slug: routeParam(request.params.slug),
           status: "PUBLISHED",
           sensitivity: "GENERAL",
-          
+          ...ageRangeFilter(request.memberAgeBand!),
           universe: { isPublished: true },
         },
       },
@@ -413,7 +413,7 @@ router.post("/lessons/:slug/quiz/answer", requireAuth, requireAgeBand, async (re
               slug: routeParam(request.params.slug),
               status: "PUBLISHED",
               sensitivity: "GENERAL",
-              
+              ...ageRangeFilter(request.memberAgeBand!),
               universe: { isPublished: true },
             },
           },
