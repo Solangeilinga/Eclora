@@ -4,6 +4,7 @@ import type { NextFunction, Request, Response } from "express";
 type AuthClaims = {
   sub: string;
   app_metadata?: { role?: string };
+  user_metadata?: { display_name?: string };
 };
 
 let remoteJwks: ReturnType<typeof createRemoteJWKSet> | undefined;
@@ -20,7 +21,7 @@ function getRemoteJwks() {
 declare global {
   namespace Express {
     interface Request {
-      authUser?: { id: string; role: string };
+      authUser?: { id: string; role: string; displayName?: string };
     }
   }
 }
@@ -65,6 +66,9 @@ export async function requireAuth(
     request.authUser = {
       id: claims.sub,
       role: claims.app_metadata?.role ?? "authenticated",
+      displayName: typeof claims.user_metadata?.display_name === "string"
+        ? claims.user_metadata.display_name.slice(0, 40)
+        : undefined,
     };
     next();
   } catch {
