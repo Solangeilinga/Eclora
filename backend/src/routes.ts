@@ -157,6 +157,7 @@ router.get("/lessons/:slug", async (request, response, next) => {
 });
 
 function journalKey(): Buffer | null {
+  if (process.env.JOURNAL_ENABLED !== "true") return null;
   const encoded = process.env.JOURNAL_ENCRYPTION_KEY;
   if (!encoded) return null;
   const key = Buffer.from(encoded, "base64");
