@@ -335,7 +335,7 @@ router.get("/me", requireAuth, async (request, response, next) => {
       where: { id: request.authUser!.id },
       create: { id: request.authUser!.id, displayName: request.authUser!.displayName ?? null },
       update: {},
-      select: { id: true, displayName: true, ageBand: true, createdAt: true },
+      select: { id: true, displayName: true, ageBand: true, ageBandCorrectionUsedAt: true, createdAt: true },
     });
     response.json({ data: profile });
   } catch (error) {
@@ -458,23 +458,40 @@ router.patch("/me", requireAuth, async (request, response, next) => {
       response.status(400).json({ error: "Tranche d'âge invalide. Éclora est accessible à partir de 13 ans." });
       return;
     }
-    const existing = await prisma.userProfile.findUnique({ where: { id: request.authUser!.id }, select: { ageBand: true } });
+
+    const userId = request.authUser!.id;
+    const existing = await prisma.userProfile.findUnique({
+      where: { id: userId },
+      select: { ageBand: true, ageBandCorrectionUsedAt: true },
+    });
+
     if (existing?.ageBand && ageBand !== undefined && ageBand !== existing.ageBand) {
-      response.status(403).json({ error: "La tranche d'âge ne peut pas être modifiée depuis le profil. Contacte l'équipe d'assistance si elle a été déclarée par erreur." });
-      return;
+      if (existing.ageBandCorrectionUsedAt) {
+        response.status(403).json({ error: "La correction de ta tranche d'âge a déjà été utilisée. Pour une nouvelle correction, contacte l'équipe Éclora." });
+        return;
+      }
+      const correction = await prisma.userProfile.updateMany({
+        where: { id: userId, ageBand: existing.ageBand, ageBandCorrectionUsedAt: null },
+        data: { ageBand, ageBandCorrectionUsedAt: new Date() },
+      });
+      if (correction.count !== 1) {
+        response.status(409).json({ error: "Ta tranche d'âge vient d'être modifiée. Recharge ton profil avant de réessayer." });
+        return;
+      }
     }
+
     const profile = await prisma.userProfile.upsert({
-      where: { id: request.authUser!.id },
+      where: { id: userId },
       create: {
-        id: request.authUser!.id,
+        id: userId,
         displayName: typeof displayName === "string" ? displayName.trim() || null : null,
         ageBand: ageBand ?? null,
       },
       update: {
         ...(displayName === undefined ? {} : { displayName: displayName.trim() || null }),
-        ...(ageBand === undefined ? {} : { ageBand }),
+        ...(ageBand === undefined || existing?.ageBand ? {} : { ageBand }),
       },
-      select: { id: true, displayName: true, ageBand: true, createdAt: true, updatedAt: true },
+      select: { id: true, displayName: true, ageBand: true, ageBandCorrectionUsedAt: true, createdAt: true, updatedAt: true },
     });
     response.json({ data: profile });
   } catch (error) { next(error); }
