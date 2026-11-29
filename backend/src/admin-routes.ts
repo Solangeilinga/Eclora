@@ -266,7 +266,7 @@ router.post("/lessons", async (request, response, next) => {
 router.patch("/lessons/:id", async (request, response, next) => {
   try {
     const body = request.body ?? {};
-    const current = await prisma.lesson.findUnique({ where: { id: routeParam(request.params.id) }, select: { sensitivity: true, reviewedAt: true, status: true, recommendedMinAge: true, recommendedMaxAge: true, _count: { select: { assets: true } } } });
+    const current = await prisma.lesson.findUnique({ where: { id: routeParam(request.params.id) }, select: { sensitivity: true, reviewedAt: true, reviewedByName: true, reviewedByQualification: true, reviewNotes: true, status: true, recommendedMinAge: true, recommendedMaxAge: true, _count: { select: { assets: true } } } });
     if (!current) { response.status(404).json({ error: "Leçon introuvable." }); return; }
 
     const data: Prisma.LessonUpdateInput = {};
@@ -313,14 +313,30 @@ router.patch("/lessons/:id", async (request, response, next) => {
       : body.reviewedAt
         ? new Date(body.reviewedAt)
         : current.reviewedAt;
+    const nextReviewerName = body.reviewedByName === undefined ? current.reviewedByName : body.reviewedByName;
+    const nextReviewerQualification = body.reviewedByQualification === undefined ? current.reviewedByQualification : body.reviewedByQualification;
 
     if (body.status !== undefined) {
       if (!statuses.includes(body.status)) { response.status(400).json({ error: "Statut invalide." }); return; }
       data.status = body.status as PublicationStatus;
     }
-    if (nextStatus === PublicationStatus.PUBLISHED && nextSensitivity !== SensitivityLevel.GENERAL && !nextReviewedAt) {
-      response.status(422).json({ error: "Un contenu personnel ou sensible doit être revu avant publication." });
+    if (nextStatus === PublicationStatus.PUBLISHED && nextSensitivity !== SensitivityLevel.GENERAL &&
+        (!nextReviewedAt || typeof nextReviewerName !== "string" || !nextReviewerName.trim() ||
+         typeof nextReviewerQualification !== "string" || !nextReviewerQualification.trim())) {
+      response.status(422).json({ error: "Avant publication, indique la date, le nom et la qualification de la personne ayant relu ce contenu." });
       return;
+    }
+    if (body.reviewedByName !== undefined) {
+      if (typeof body.reviewedByName !== "string" || body.reviewedByName.trim().length > 120) { response.status(400).json({ error: "Nom de la personne ayant relu le contenu invalide." }); return; }
+      data.reviewedByName = body.reviewedByName.trim() || null;
+    }
+    if (body.reviewedByQualification !== undefined) {
+      if (typeof body.reviewedByQualification !== "string" || body.reviewedByQualification.trim().length > 160) { response.status(400).json({ error: "Qualification de la personne ayant relu le contenu invalide." }); return; }
+      data.reviewedByQualification = body.reviewedByQualification.trim() || null;
+    }
+    if (body.reviewNotes !== undefined) {
+      if (typeof body.reviewNotes !== "string" || body.reviewNotes.length > 2000) { response.status(400).json({ error: "Notes de revue invalides." }); return; }
+      data.reviewNotes = body.reviewNotes.trim() || null;
     }
     if (body.reviewedAt !== undefined) {
       const reviewedAt = body.reviewedAt === null ? null : new Date(body.reviewedAt);
